@@ -26,6 +26,22 @@ Choose **Folders** to cluster by top-level directory, or **Imports** to pull lin
 
 Press **Analyze** to scan RepoAtlas itself. Choose **server/github.ts** and follow the line link beside **server/analyze.ts**. The link stays on the scanned revision even if the default branch changes.
 
+## Ask a question
+
+Press **Ask** or Enter to get an answer. Try “What is the most imported file?” followed by “Who imports it?” The first question counts distinct direct importers locally and selects the winner when there is no tie. Counts include tests and type imports. Repositories change, so each answer applies to the scanned revision.
+
+For implementation questions such as “How does this project resolve imports?”, **Ask** uses OpenRouter and displays cited lines. It includes the selected file path, graph metadata and up to 750 characters from the previous exchange. **Clear** resets the conversation. Use **Search code** for local results without a provider call.
+
+## Architecture views
+
+**Hierarchy** places importing modules above their dependencies. Cyclic groups share a level. Click a file to highlight its links and inspect its callers.
+
+![Hierarchy and a direct answer from a 21-file snapshot](docs/hierarchy.png)
+
+**Infrastructure** connects source files to detected route registrations, HTTP calls, URL host references and selected database client imports. Line links open the scanned revision. These are static clues. Test fixtures, links and unused code can appear, while dynamically configured services can be missed. The diagram cannot verify deployment or network traffic.
+
+![Infrastructure references in the same snapshot](docs/infrastructure.png)
+
 ## How it works
 
 ```mermaid
@@ -49,17 +65,17 @@ flowchart LR
 
 ## Find code and check the evidence
 
-After analyzing RepoAtlas, enter **Where are strongly connected components detected?** in the source search box. Open an excerpt to inspect its code, jump to the corresponding lines on GitHub, or select the file in the map.
+After analyzing RepoAtlas, enter **Where are strongly connected components detected?** in the question box and click **Search code**. Open an excerpt to inspect its code, jump to the corresponding lines on GitHub, or select the file in the map.
 
 ![A local search for strongly connected components in RepoAtlas](docs/search.png)
 
 **Search code** runs locally. The [retriever](server/search.ts) splits camel-case identifiers, gives rare terms more weight and slightly favors the selected file. It previews up to 12 candidates, including fallback context for weak matches. Each excerpt spans at most 18 lines and 900 characters. Longer individual lines are truncated.
 
-**Explain with OpenRouter** sends the question and previewed paths and excerpts to the [embeddings endpoint](https://openrouter.ai/docs/api/reference/embeddings). The server orders the shortlist by cosine similarity to the question and sends up to four excerpts with the question to a chat model. Semantic ranking cannot recover a file absent from the shortlist.
+**Ask** for general code questions or **Explain with OpenRouter** after previewing sends the question and previewed paths and excerpts to the [embeddings endpoint](https://openrouter.ai/docs/api/reference/embeddings). The server orders the shortlist by cosine similarity to the question and sends up to four excerpts with the question to a chat model. Semantic ranking cannot recover a file absent from the shortlist.
 
 The [citation validator](server/assistant.ts) rejects claims with missing or out-of-range source IDs. The app builds links from the scanned revision, path and line range. A valid link confirms the excerpt exists. Read it to verify the model’s interpretation.
 
-**Ask the graph** is a separate option that sends the question and graph metadata only. It can explain import relationships without sharing source bodies.
+The demo supports local graph questions. Analyze a repository to enable code search and source explanations.
 
 ### Optional provider setup
 

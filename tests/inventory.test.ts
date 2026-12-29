@@ -46,3 +46,17 @@ test("parse Python packages and FastAPI without importing code, isolating malfor
   assert.equal(result.resources[0].label, "POST /predict");
   assert.equal(result.resources[0].line, 3);
 });
+import { analyze } from "../server/analyze";
+test("resolves root TypeScript paths without parsing documentation as source", () => {
+  const edges = analyze(
+    new Map([
+      ["tsconfig.json", '{"compilerOptions":{"paths":{"@/*":["./src/*"]}}}'],
+      ["src/main.ts", "import '@/lib'"],
+      ["src/lib/index.ts", ""],
+      ["README.md", "import './src/main'"],
+    ]),
+  );
+  assert.deepEqual(edges, [
+    { from: "src/main.ts", to: "src/lib/index.ts", line: 1 },
+  ]);
+});

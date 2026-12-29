@@ -22,9 +22,21 @@ app.use(
     next();
   },
 );
+const inFlight = new Map<string, ReturnType<typeof load>>();
 app.post("/api/map", async (req, res) => {
   try {
-    const snapshot = await load(repository(req.body.repo));
+    const name = repository(req.body.repo);
+    let job = inFlight.get(name);
+    if (!job) {
+      if (inFlight.size >= 2)
+        return res
+          .status(429)
+          .set("Retry-After", "10")
+          .json({ error: "Two scans are already running. Retry shortly." });
+      job = load(name, graphs.values()).finally(() => inFlight.delete(name));
+      inFlight.set(name, job);
+    }
+    const snapshot = await job;
     const { graph } = snapshot;
     const id = randomUUID();
     if (graphs.size >= 10) graphs.delete(graphs.keys().next().value!);
@@ -33,7 +45,7 @@ app.post("/api/map", async (req, res) => {
   } catch {
     res.status(400).json({
       error:
-        "Check the public GitHub URL and JS/TS files. GitHub may also be rate-limited or unavailable.",
+        "Check the public GitHub URL and supported text files. GitHub may also be rate-limited or unavailable.",
     });
   }
 });
@@ -62,7 +74,7 @@ app.post("/api/search", async (req, res) => {
   try {
     return res.json(
       await explain(matches, question, {
-        graph: snapshot.graph,
+        graph: { ...snapshot.graph, inventory: undefined },
         file,
         previous: prior,
       }),
@@ -87,7 +99,9 @@ app.post("/api/ask", async (req, res) => {
       .status(400)
       .json({ error: "Reload the graph and ask a short question." });
   try {
-    res.json({ answer: await answer(graph, question) });
+    res.json({
+      answer: await answer({ ...graph, inventory: undefined }, question),
+    });
   } catch {
     res.status(502).json({
       error: "OpenRouter unavailable. Check the key, model and account limits.",

@@ -157,7 +157,9 @@ export function Infrastructure({ graph, active, select }: Props) {
                         ? "Calls"
                         : r.kind === "Host"
                           ? "References host"
-                          : "Imports client"}
+                          : r.kind === "ML"
+                            ? "ML library"
+                            : "Imports client"}
                   </small>
                   <strong>{r.label}</strong>
                   {graph.sha && (

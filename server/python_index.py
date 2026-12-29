@@ -28,6 +28,10 @@ def scan(file, body):
                 child = f"{base}.{alias.name}"
                 targets.append(child if child in modules else base)
         for target in targets:
+            library = target.split(".")[0]
+            if library in {"torch", "sklearn", "tensorflow", "keras", "transformers", "xgboost", "lightgbm", "jax"} and library not in seen:
+                resources.append({"kind": "ML", "file": file, "line": node.lineno, "label": library})
+                seen.add(library)
             dest = modules.get(target) or modules.get("src." + target)
             if dest and dest != file and dest not in seen:
                 edges.append({"from": file, "to": dest, "line": node.lineno})

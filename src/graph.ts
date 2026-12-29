@@ -9,7 +9,7 @@ export type Graph = {
   sha: string;
 };
 export type Resource = {
-  kind: "Route" | "HTTP" | "Host" | "Database";
+  kind: "Route" | "HTTP" | "Host" | "ML" | "Database";
   label: string;
   file: string;
   line: number;

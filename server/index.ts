@@ -2,7 +2,7 @@ import express from "express";
 import { rateLimit } from "express-rate-limit";
 import { randomUUID } from "node:crypto";
 import { load, repository } from "./github";
-import { answer } from "./assistant";
+import { answer, explain } from "./assistant";
 import { shortlist } from "./search";
 
 const app = express();
@@ -37,9 +37,9 @@ app.post("/api/map", async (req, res) => {
     });
   }
 });
-app.post("/api/search", (req, res) => {
+app.post("/api/search", async (req, res) => {
   const snapshot = graphs.get(req.body?.id);
-  const { question, file } = req.body;
+  const { question, file } = req.body ?? {};
   if (
     !snapshot ||
     !snapshot.graph.files.includes(file) ||
@@ -50,7 +50,17 @@ app.post("/api/search", (req, res) => {
     return res
       .status(400)
       .json({ error: "Reload the repository and enter a question." });
-  res.json({ matches: shortlist(snapshot.parts, question, file) });
+  const matches = shortlist(snapshot.parts, question, file);
+  if (req.body.explain !== true || !matches.length)
+    return res.json({ matches });
+  try {
+    return res.json(await explain(matches, question));
+  } catch {
+    return res.status(502).json({
+      error:
+        "Could not get a cited answer. Check your OpenRouter settings or try another question.",
+    });
+  }
 });
 app.post("/api/ask", async (req, res) => {
   const graph = graphs.get(req.body?.id)?.graph;

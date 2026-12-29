@@ -277,3 +277,62 @@ footer {
     font-size: 11px;
   }
 }
+.research {
+  margin-bottom: 14px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #284159;
+  background: #0e1623;
+  overflow-wrap: anywhere;
+}
+.research form,
+.consent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.consent {
+  justify-content: space-between;
+  border-top: 1px solid #263648;
+  padding-bottom: 10px;
+}
+.research button {
+  color: #79efd0;
+}
+.sources {
+  max-height: 335px;
+  overflow: auto;
+}
+.sources details {
+  padding: 10px;
+  background: #09121d;
+  border-bottom: 1px solid #23354a;
+}
+.sources summary {
+  cursor: pointer;
+  font: 13px/1.6 monospace;
+  color: #d8e7ff;
+}
+.sources pre {
+  overflow: auto;
+  color: #b0cfeb;
+  line-height: 1.55;
+  font-size: 13px;
+}
+.sources button {
+  margin-left: 12px;
+  padding: 5px 9px;
+}
+.claims p {
+  color: #e1eaf9;
+  font-size: 15px;
+}
+@media (max-width: 650px) {
+  .research form,
+  .consent {
+    flex-wrap: wrap;
+  }
+  .sources button {
+    margin: 5px;
+  }
+}

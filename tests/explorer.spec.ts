@@ -37,3 +37,47 @@ test("inspect a hub and switch layouts without losing the selection", async ({
     390,
   );
 });
+test("source sharing needs a separate click and citations open pinned lines", async ({
+  page,
+}) => {
+  const graph = {
+    files: ["src/a.ts"],
+    name: "test/app",
+    sha: "abc",
+    edges: [],
+    omitted: 0,
+  };
+  const matches = [
+    { path: "src/a.ts", start: 2, end: 4, text: "function resolve() {}" },
+  ];
+  const requests: boolean[] = [];
+  await page.route("**/api/map", (route) =>
+    route.fulfill({ json: { graph, id: "test", ai: true } }),
+  );
+  await page.route("**/api/search", (route) => {
+    const { explain } = route.request().postDataJSON();
+    requests.push(explain);
+    return route.fulfill({
+      json: {
+        matches,
+        claims: explain
+          ? [{ text: "A resolver.", references: [1] }]
+          : undefined,
+      },
+    });
+  });
+  await page.goto("http://127.0.0.1:4173");
+  await page.getByRole("button", { name: /Analyze/ }).click();
+  await page.getByLabel("Search source").fill("resolver");
+  await page.getByRole("button", { name: "Search code" }).click();
+  await expect(page.locator("code")).toHaveText(matches[0].text);
+  expect(requests).toEqual([false]);
+  await page.getByRole("button", { name: "Explain with OpenRouter" }).click();
+  await expect(page.locator(".claims a")).toHaveAttribute(
+    "href",
+    "https://github.com/test/app/blob/abc/src/a.ts#L2-L4",
+  );
+  expect(requests).toEqual([false, true]);
+  await page.getByLabel("Search source").fill("a different question");
+  await expect(page.locator(".claims")).toHaveCount(0);
+});

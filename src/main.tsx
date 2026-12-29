@@ -1,3 +1,5 @@
+import { post } from "./api";
+import { CodeSearch } from "./CodeSearch";
 import { useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { metrics } from "./metrics";
@@ -8,19 +10,6 @@ import "./style.css";
 
 type Session = { graph: Graph; id: string; ai: boolean };
 const demo = { graph: sample, id: "", ai: false };
-async function post<T>(route: string, body: unknown): Promise<T> {
-  const response = await fetch("/api/" + route, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  if (response.status === 429)
-    throw Error("Too many requests. Try again in a minute.");
-  const data = await response.json();
-  if (!response.ok) throw Error(data.error);
-  return data;
-}
-
 function Assistant({ id, ai }: Session) {
   const [output, setOutput] = useState(""),
     [busy, setBusy] = useState(false);
@@ -96,6 +85,9 @@ function Explorer(session: Session) {
           {graph.omitted > 0 && " · " + graph.omitted + " skipped"}
         </span>
       </div>
+      {session.id && (
+        <CodeSearch {...session} active={active} select={select} />
+      )}
       <main>
         <aside>
           <div className="switch">

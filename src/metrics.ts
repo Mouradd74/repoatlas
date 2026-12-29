@@ -1,7 +1,7 @@
 import type { Graph } from "./graph";
 
 // A strongly connected component is the intersection of the nodes reachable
-// in each direction. At most 60 files, so reuse each traversal for impact.
+// in each direction. At most 240 indexed files, so reuse each traversal for impact.
 function reachable(start: string, adjacency: Map<string, Set<string>>) {
   const visited = new Set([start]);
   for (const node of visited)

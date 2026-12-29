@@ -147,3 +147,35 @@ test("Ask sends one question with follow-up context without previewing first", a
   }
   expect(history).toEqual(["", "What does this code do? It sets ready."]);
 });
+test("ML path filter surfaces Python, artifacts and local evidence", async ({
+  page,
+}) => {
+  const files = ["app.ts", "ml/models/net.py"];
+  const graph = {
+    files,
+    name: "mixed/app",
+    sha: "abc",
+    edges: [],
+    omitted: 0,
+    inventory: [
+      ...files.map((path) => ({
+        path,
+        status: "indexed",
+        kind: path.endsWith(".py") ? "Python" : "TypeScript",
+      })),
+      { path: "ml/net.pt", kind: "Model artifact", status: "metadata" },
+    ],
+    resources: [{ kind: "ML", file: files[1], line: 1, label: "torch" }],
+  };
+  await page.route("**/api/map", (route) =>
+    route.fulfill({ json: { graph, id: "scan", ai: false } }),
+  );
+  await page.goto("http://127.0.0.1:4173");
+  await page.getByRole("button", { name: /Analyze/ }).click();
+  await expect(page.getByText("mixed/app")).toBeVisible();
+  await page.getByLabel("Filter files").fill("ml");
+  await expect(page.locator("nav").getByText("net.py")).toBeVisible();
+  await expect(page.locator("nav .unindexed")).toContainText("net.pt");
+  await page.getByRole("button", { name: "Where is ML implemented?" }).click();
+  await expect(page.locator(".claims")).toContainText("PyTorch");
+});

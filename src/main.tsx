@@ -1,3 +1,4 @@
+import { FileTree, Coverage } from "./Inventory";
 import { Hierarchy, Infrastructure } from "./Architecture";
 import { post } from "./api";
 import { CodeSearch } from "./CodeSearch";
@@ -20,11 +21,29 @@ function Explorer(session: Session) {
       : diagram === "Hierarchy"
         ? Hierarchy
         : Infrastructure;
-  const [active, select] = useState(graph.files[0]),
+  const [active, select] = useState(
+      graph.files.find((f) =>
+        /(^|\/)(main|app|index)\.(tsx?|jsx?|py)$/i.test(f),
+      ) ?? graph.files[0],
+    ),
     [filter, search] = useState("");
   const { modules, ranked, cycles } = useMemo(() => metrics(graph), [graph]);
   const { affected, direct } = modules.find((m) => m.file === active)!;
   const [view, setView] = useState<"files" | "insights">("files");
+  const visible = useMemo(() => {
+    const q = filter.trim().toLowerCase();
+    if (!q) return graph;
+    const files = graph.files.filter((f) => f.toLowerCase().includes(q));
+    if (!files.length) return graph;
+    const allowed = new Set(files);
+    return {
+      ...graph,
+      files,
+      edges: graph.edges.filter(
+        (e) => allowed.has(e.from) && allowed.has(e.to),
+      ),
+    };
+  }, [graph, filter]);
   const imports = graph.edges.filter((e) => e.from === active);
   const source =
     "https://github.com/" +
@@ -43,7 +62,15 @@ function Explorer(session: Session) {
         </span>
       </div>
 
-      <CodeSearch {...session} active={active} select={select} />
+      <Coverage graph={graph} />
+      <CodeSearch
+        {...session}
+        active={active}
+        select={(file) => {
+          search("");
+          select(file);
+        }}
+      />
       <div className="switch diagrams">
         {["Map", "Hierarchy", "Infrastructure"].map((name) => (
           <button
@@ -78,21 +105,37 @@ function Explorer(session: Session) {
                 aria-label="Filter files"
                 placeholder="Filter files…"
                 value={filter}
-                onChange={(e) => search(e.target.value)}
+                onChange={(e) => {
+                  const q = e.target.value;
+                  search(q);
+                  const first = graph.files.find((f) =>
+                    f.toLowerCase().includes(q.toLowerCase().trim()),
+                  );
+                  if (first && q) select(first);
+                }}
               />
-              <nav>
-                {graph.files
-                  .filter((f) => f.toLowerCase().includes(filter.toLowerCase()))
-                  .map((f) => (
-                    <button
-                      key={f}
-                      aria-pressed={f === active}
-                      onClick={() => select(f)}
-                    >
-                      {f}
-                    </button>
-                  ))}
-              </nav>
+              {graph.inventory ? (
+                <FileTree {...{ graph, active, select, filter }} />
+              ) : (
+                <nav>
+                  {graph.files
+                    .filter((f) =>
+                      f.toLowerCase().includes(filter.toLowerCase()),
+                    )
+                    .map((f) => (
+                      <button
+                        key={f}
+                        aria-pressed={f === active}
+                        onClick={() => {
+                          if (!visible.files.includes(f)) search("");
+                          select(f);
+                        }}
+                      >
+                        {f}
+                      </button>
+                    ))}
+                </nav>
+              )}
             </>
           ) : (
             <>
@@ -129,10 +172,40 @@ function Explorer(session: Session) {
             </>
           )}
         </aside>
-        <Diagram graph={graph} active={active} select={select} />
+        <Diagram
+          key={
+            visible.files === graph.files || !visible.files.includes(active)
+              ? "full"
+              : "filtered-" + filter
+          }
+          graph={visible.files.includes(active) ? visible : graph}
+          active={active}
+          select={select}
+        />
         <aside>
           <h3>Selected file</h3>
           <strong>{active}</strong>
+          {graph.sha && (
+            <p>
+              <a href={source} target="_blank" rel="noreferrer">
+                Open source ↗
+              </a>
+            </p>
+          )}
+          {graph.resources
+            ?.filter((r) => r.file === active && r.kind === "ML")
+            .map((r) => (
+              <p key={r.label}>
+                ML library ·{" "}
+                <a
+                  href={source + "#L" + r.line}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {r.label} ↗
+                </a>
+              </p>
+            ))}
           <h3>Imports · {imports.length}</h3>
           {imports.map((e) => (
             <div className="row" key={e.to}>
@@ -153,7 +226,13 @@ function Explorer(session: Session) {
             {direct} direct importers · {affected.length - direct} indirect only
           </p>
           {affected.map((f) => (
-            <button key={f} onClick={() => select(f)}>
+            <button
+              key={f}
+              onClick={() => {
+                if (!visible.files.includes(f)) search("");
+                select(f);
+              }}
+            >
               {f}
             </button>
           ))}
@@ -213,8 +292,8 @@ function App() {
       {error && <p role="alert">{error}</p>}
       <Explorer key={session.id} {...session} />
       <footer>
-        Static relative imports only · Up to 60 JS/TS files, 64 KB each · Select
-        a file to trace its connections
+        Static analysis · Python, JavaScript and TypeScript · Full snapshot
+        counts · Filter files to focus the map
       </footer>
     </>
   );

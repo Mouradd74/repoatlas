@@ -2,13 +2,13 @@
 
 [![CI](https://github.com/Mouradd74/repoatlas/actions/workflows/ci.yml/badge.svg)](https://github.com/Mouradd74/repoatlas/actions/workflows/ci.yml)
 
-**If I change this file, what else should I test?** RepoAtlas turns a public JavaScript or TypeScript repository into a rotatable map. Select any module to see its dependencies, follow imports to their exact lines on GitHub, and trace the files that depend on it.
+**If I change this file, what else should I test?** RepoAtlas turns a public Python, JavaScript or TypeScript repository into a rotatable map. Select any module to see its dependencies, follow imports to their exact lines on GitHub, and trace the files that depend on it.
 
 ![RepoAtlas showing the eight direct and indirect importers of data/db.ts in the example storefront](docs/explorer.png)
 
 ## Try it locally
 
-Use Node.js 24 and npm. The sample graph works offline after installation. GitHub analysis needs a network connection. Both work without an AI key.
+Use Node.js 24, npm and Python 3.11+ available as `python3`. Python analysis uses the standard library. The sample graph works offline after installation. GitHub analysis needs a network connection. Both work without an AI key.
 
 ```sh
 git clone https://github.com/Mouradd74/repoatlas.git
@@ -48,7 +48,7 @@ For implementation questions such as â€œHow does this project resolve imports?â€
 flowchart LR
   UI[React + SVG] -->|Repository| API[Express]
   API -->|Resolve HEAD| GH[GitHub]
-  GH -->|Pinned files| Parser[TypeScript parser]
+  GH -->|Pinned files| Parser[TypeScript and Python parsers]
   Parser -->|Edges with line numbers| Store[In-memory graphs]
   Store --> UI
   Store --> Search[Local excerpt search]
@@ -58,7 +58,7 @@ flowchart LR
   Validation --> UI
 ```
 
-- [Snapshot loader](server/github.ts) resolves a commit before fetching files with six workers. It reads public source as text and never executes repository code.
+- [Snapshot loader](server/github.ts) resolves a commit before fetching files with eight workers. It reads public source as text and never executes repository code.
 - [Parser](server/analyze.ts) walks syntax trees to distinguish literal imports from comments and strings. Repeated edges keep the first line.
 - [Impact traversal](src/metrics.ts) follows reverse edges with a visited set so cycles terminate. A static dependency marks a candidate for testing. It cannot prove a runtime failure.
 - [Renderer](src/MapView.tsx) projects Three.js vectors into SVG. The [layout](src/layout.ts) balances repulsion against import links or folder anchors in two dimensions, then adds depth for rotation. Distance is a visual aid. Only edges establish dependencies.
@@ -84,9 +84,28 @@ Copy `.env.example` to `.env` if you do not already have one. Set `OPENROUTER_KE
 ## Scope and trade-offs
 
 - Local use only. The server binds to 127.0.0.1 and keeps the ten most recent graphs and their source excerpts in memory. Public hosting would need authentication and spending controls.
-- Each scan takes the first 60 eligible files in GitHub tree order, up to 64,000 bytes each. The skipped count covers oversized and over-limit candidates after exclusions. A partial graph can miss callers. Truncated trees are rejected.
-- Relative imports, re-exports, literal dynamic imports and CommonJS require calls are supported. Package aliases, computed paths and full bundler resolution are outside this version. Type-only imports count as links.
-- Anonymous GitHub quotas and a 30-second fetch timeout can interrupt scans.
+- The full GitHub tree is inventoried before downloading. The local scanner budgets 240 files, 256,000 bytes per file and 6 MB total across language groups. Truncated trees are rejected. **Scan coverage** lists skipped paths and reasons.
+- Python imports, relative packages, common route decorators and selected library imports are extracted via the [Python AST helper](server/python_index.py). With an unavailable parser or malformed Python, source is searchable as text only. Dynamic imports and custom module paths may be unresolved.
+- Markdown, SQL and selected configuration files are text-searchable. Model binaries remain metadata only. Repository content is never imported or deserialized as a model.
+- TypeScript supports relative imports, re-exports, literal dynamic imports, CommonJS require calls and basic wildcard mappings from the root tsconfig. Type-only imports count as links. Full bundler resolution is outside this version.
+- Two distinct repository scans can run at once. Identical requests share a job. The server checks HEAD before reusing a complete in-memory snapshot and retries a failed source download once.
+- Anonymous GitHub quotas and an 85-second scan fetch timeout can interrupt scans.
+
+## Regression benchmark
+
+Run `npm run benchmark` to check the [pinned mixed-language repository](https://github.com/Mouradd74/thesis/tree/8bee2106f6cb392fa56e5e071e70462b1c31f6ab) over the network without an AI key. The original scanner captured only 60 JavaScript and TypeScript files and missed the ML service.
+
+| Check | Observed |
+| --- | ---: |
+| Files discovered | 128 |
+| Indexed source, documentation and configuration | 101 |
+| Python files indexed | 12 of 12 |
+| JavaScript and TypeScript files indexed | 75 of 75 |
+| Model artifacts cataloged without loading | 3 |
+| FastAPI routes detected | 4 |
+| Model modules imported by the API | 3 |
+
+One oversized SQL file, nine excluded paths and seventeen metadata-only entries account for the remaining 27 files. The benchmark checks this snapshot separately from offline CI.
 
 ## Verification
 

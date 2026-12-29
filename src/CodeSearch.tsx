@@ -122,6 +122,9 @@ export function CodeSearch({ graph, id, ai, active, select }: Props) {
         {[
           "Most imported file?",
           "Any cycles?",
+          ...(graph.resources?.some((r) => r.kind === "ML")
+            ? ["Where is ML implemented?"]
+            : []),
           ...(id ? ["How does this project work?"] : []),
         ].map((q) => (
           <button key={q} disabled={busy} onClick={() => run(active, true, q)}>
@@ -146,7 +149,12 @@ export function CodeSearch({ graph, id, ai, active, select }: Props) {
               {f}
             </button>
           ))}
-          {graph.omitted > 0 && <p>{graph.omitted} eligible files skipped.</p>}
+          {graph.omitted > 0 && (
+            <p>
+              {graph.omitted} eligible {graph.omitted === 1 ? "file" : "files"}{" "}
+              skipped.
+            </p>
+          )}
         </div>
       )}
       {busy && <p role="status">Searching…</p>}

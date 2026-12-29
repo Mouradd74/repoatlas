@@ -1,4 +1,5 @@
-import { useState, useRef } from "react";
+import { layout, folder, type Layout } from "./layout";
+import { useState, useRef, useMemo, useEffect } from "react";
 import { Vector3 } from "three";
 import type { Graph } from "./graph";
 const colors = ["#79efd0", "#98aaff", "#ffaf78", "#dd9dfb", "#76cdff"];
@@ -14,21 +15,40 @@ export function MapView({
   const [angle, rotate] = useState(0),
     [zoom, scale] = useState(1);
   const start = useRef<number | null>(null);
-  const dirs = [...new Set(graph.files.map((f) => f.split("/")[0]))];
+  const [mode, setMode] = useState<Layout>("Imports");
+  const target = useMemo(() => layout(graph, mode), [graph, mode]);
+  const [positions, move] = useState(target);
+  const current = useRef(target);
+  useEffect(() => {
+    const from = current.current;
+    if (from === target) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      current.current = target;
+      move(target);
+      return;
+    }
+    const begin = performance.now();
+    let frame: number;
+    function tick(now: number) {
+      const t = Math.min(1, Math.max(0, (now - begin) / 450));
+      current.current = from.map((v, i) =>
+        v.clone().lerp(target[i], t * t * (3 - 2 * t)),
+      );
+      move(current.current);
+      if (t < 1) frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [target]);
+  const dirs = [...new Set(graph.files.map(folder))];
   const points = graph.files.map((file, i) => {
-    const t = i * 2.4;
-    const r = Math.sqrt((i + 0.6) / graph.files.length);
-    const v = new Vector3(
-      Math.cos(t) * 300 * r,
-      Math.sin(t) * 208 * r,
-      Math.sin(i * 4.1) * 110,
-    ).applyAxisAngle(new Vector3(0, 1, 0), angle);
+    const v = positions[i].clone().applyAxisAngle(new Vector3(0, 1, 0), angle);
     const depth = 800 / (800 - v.z);
     return {
       file,
       x: 380 + v.x * depth * zoom,
       y: 265 + v.y * depth * zoom,
-      color: colors[dirs.indexOf(file.split("/")[0]) % colors.length],
+      color: colors[dirs.indexOf(folder(file)) % colors.length],
       depth,
     };
   });
@@ -38,6 +58,38 @@ export function MapView({
       e.from === active ? [e.to] : e.to === active ? [e.from] : [],
     ),
   );
+  // Place the selected label first. Reserve space around every node so a
+  // lower-priority label never obscures a click target during rotation.
+  const occupied = points.map((p) => ({
+    x: p.x,
+    y: p.y,
+    width: 20,
+    height: 19,
+  }));
+  const labels = new Map<string, number>();
+  for (const point of [
+    find(active),
+    ...points.filter((p) => p.file !== active),
+  ]) {
+    const { file, x, y } = point;
+    if (points.length > 22 && file !== active && !neighbors.has(file)) continue;
+    const width = Math.min(22, file.split("/").pop()!.length) * 4.5 + 5;
+    for (const offset of [36, -28]) {
+      const center = y + offset - 5;
+      if (
+        occupied.some(
+          (box) =>
+            Math.abs(box.x - x) < box.width + width &&
+            Math.abs(box.y - center) < box.height + 10,
+        )
+      )
+        continue;
+      labels.set(file, offset);
+      occupied.push({ x, y: center, width, height: 10 });
+      break;
+    }
+    if (file === active && !labels.has(file)) labels.set(file, 36);
+  }
   return (
     <section className="canvas">
       <svg
@@ -68,7 +120,9 @@ export function MapView({
               x2={b.x}
               y1={a.y}
               y2={b.y}
-              stroke={lit ? "#7cead1" : "#51647e"}
+              stroke={
+                lit ? (active === from ? "#7cead1" : "#ffba81") : "#51647e"
+              }
               strokeWidth={lit ? 2 : 1.2}
               opacity={lit ? 0.85 : 0.48}
             />
@@ -83,6 +137,7 @@ export function MapView({
               onClick={() => select(file)}
               style={{ cursor: "pointer" }}
             >
+              <title>{file}</title>
               <circle
                 r={focus ? 22 : 15}
                 fill={color}
@@ -90,19 +145,37 @@ export function MapView({
                 stroke={focus ? color : "none"}
               />
               <circle r={(focus ? 10 : 6) * depth} fill={color} />
-              {(points.length <= 22 || focus || neighbors.has(file)) && (
+              {labels.has(file) && (
                 <text
                   textAnchor="middle"
-                  y="35"
+                  y={labels.get(file)}
                   fill={focus ? "white" : "#d8e3ed"}
                 >
-                  {file.split("/").pop()}
+                  {file
+                    .split("/")
+                    .pop()!
+                    .replace(/^(.{10}).{3,}(.{10})$/, "$1…$2")}
                 </text>
               )}
             </g>
           );
         })}
       </svg>
+      <div className="switch layouts">
+        {(["Imports", "Folders"] as const).map((option) => (
+          <button
+            key={option}
+            aria-pressed={mode === option}
+            onClick={() => {
+              setMode(option);
+              scale(1);
+              rotate(0);
+            }}
+          >
+            {option}
+          </button>
+        ))}
+      </div>
       <div className="controls">
         <button
           aria-label="Zoom out"
@@ -126,6 +199,10 @@ export function MapView({
         </button>
       </div>
       <small className="hint">Drag to rotate</small>
+      <div className="legend">
+        <span>Imports</span>
+        <span>Imported by</span>
+      </div>
     </section>
   );
 }

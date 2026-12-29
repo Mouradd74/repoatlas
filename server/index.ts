@@ -3,10 +3,10 @@ import { rateLimit } from "express-rate-limit";
 import { randomUUID } from "node:crypto";
 import { load, repository } from "./github";
 import { answer } from "./assistant";
-import type { Graph } from "../src/graph";
+import { shortlist } from "./search";
 
 const app = express();
-const graphs = new Map<string, Graph>();
+const graphs = new Map<string, Awaited<ReturnType<typeof load>>>();
 app.disable("x-powered-by");
 app.use(
   "/api",
@@ -24,10 +24,11 @@ app.use(
 );
 app.post("/api/map", async (req, res) => {
   try {
-    const graph = await load(repository(req.body.repo));
+    const snapshot = await load(repository(req.body.repo));
+    const { graph } = snapshot;
     const id = randomUUID();
     if (graphs.size >= 10) graphs.delete(graphs.keys().next().value!);
-    graphs.set(id, graph);
+    graphs.set(id, snapshot);
     res.json({ graph, id, ai: Boolean(process.env.OPENROUTER_KEY) });
   } catch {
     res.status(400).json({
@@ -36,8 +37,23 @@ app.post("/api/map", async (req, res) => {
     });
   }
 });
+app.post("/api/search", (req, res) => {
+  const snapshot = graphs.get(req.body?.id);
+  const { question, file } = req.body;
+  if (
+    !snapshot ||
+    !snapshot.graph.files.includes(file) ||
+    typeof question !== "string" ||
+    !question.trim() ||
+    question.length > 500
+  )
+    return res
+      .status(400)
+      .json({ error: "Reload the repository and enter a question." });
+  res.json({ matches: shortlist(snapshot.parts, question, file) });
+});
 app.post("/api/ask", async (req, res) => {
-  const graph = graphs.get(req.body?.id);
+  const graph = graphs.get(req.body?.id)?.graph;
   const question = req.body?.question;
   if (
     !graph ||

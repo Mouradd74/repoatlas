@@ -30,7 +30,9 @@ test("pins source to one commit and counts oversized files", async (t) => {
     assert.match(url, /githubusercontent.com\/org\/repo\/abc\//);
     return new Response(url.endsWith("a.ts") ? "import './b'" : "");
   });
-  const graph = await load("org/repo");
+  const { graph, parts } = await load("org/repo");
+  assert.equal(parts[0].text, "import './b'");
+  assert.ok(!JSON.stringify(graph).includes("import './b'"));
   assert.equal(graph.omitted, 1);
   assert.equal(graph.edges[0].to, "b.ts");
 });

@@ -1,5 +1,5 @@
 import { analyze } from "./analyze";
-import type { Graph } from "../src/graph";
+import { chunks } from "./search";
 export function repository(input: string) {
   const name = input
     .trim()
@@ -14,7 +14,7 @@ export function repository(input: string) {
   return name;
 }
 type Entry = { type: string; path: string; size: number; mode: string };
-export async function load(name: string): Promise<Graph> {
+export async function load(name: string) {
   const signal = AbortSignal.timeout(30000);
   async function read(url: string) {
     const response = await fetch(url, { signal, redirect: "error" });
@@ -61,10 +61,13 @@ export async function load(name: string): Promise<Graph> {
   if (!sources.size) throw Error("No supported files");
   const files = [...sources.keys()].sort();
   return {
-    name,
-    sha,
-    files,
-    edges: analyze(sources).sort((a, b) => a.from.localeCompare(b.from)),
-    omitted: entries.length - files.length,
+    parts: chunks(sources),
+    graph: {
+      name,
+      sha,
+      files,
+      edges: analyze(sources).sort((a, b) => a.from.localeCompare(b.from)),
+      omitted: entries.length - files.length,
+    },
   };
 }

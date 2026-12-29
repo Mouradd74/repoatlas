@@ -7,7 +7,8 @@
     "check": "tsc && prettier --check src server tests",
     "start": "node --env-file-if-exists=.env --import tsx server/index.ts",
     "build": "vite build",
-    "e2e": "playwright test tests/explorer.spec.ts"
+    "e2e": "playwright test tests/explorer.spec.ts",
+    "benchmark": "node --import tsx tests/thesis.benchmark.ts"
   },
   "keywords": [],
   "author": "",

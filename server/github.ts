@@ -1,3 +1,5 @@
+import { inventory, type Entry } from "./inventory";
+import { pythonIndex } from "./python";
 import type { Graph, Resource } from "../src/graph";
 import { analyze } from "./analyze";
 import { chunks } from "./search";
@@ -14,12 +16,11 @@ export function repository(input: string) {
     throw Error("Invalid repository");
   return name;
 }
-import { inventory, type Entry } from "./inventory";
-import { pythonIndex } from "./python";
 export type Snapshot = { graph: Graph; parts: ReturnType<typeof chunks> };
 export async function load(
   name: string,
   cache?: Iterable<Snapshot>,
+  revision = "HEAD",
 ): Promise<Snapshot> {
   const signal = AbortSignal.timeout(85000);
   async function read(url: string) {
@@ -28,7 +29,12 @@ export async function load(
     return response;
   }
   const { sha } = (await (
-    await read("https://api.github.com/repos/" + name + "/commits/HEAD")
+    await read(
+      "https://api.github.com/repos/" +
+        name +
+        "/commits/" +
+        encodeURIComponent(revision),
+    )
   ).json()) as { sha: string };
   for (const cached of cache ?? []) {
     const g = cached.graph;

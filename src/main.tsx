@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { impact, type Graph } from "./graph";
+import { metrics } from "./metrics";
+import { type Graph } from "./graph";
 import { sample } from "./sample";
 import { MapView } from "./MapView";
 import "./style.css";
@@ -75,7 +76,9 @@ function Explorer(session: Session) {
   const { graph } = session;
   const [active, select] = useState(graph.files[0]),
     [filter, search] = useState("");
-  const affected = impact(graph.edges, active);
+  const { modules, ranked, cycles } = useMemo(() => metrics(graph), [graph]);
+  const { affected, direct } = modules.find((m) => m.file === active)!;
+  const [view, setView] = useState<"files" | "insights">("files");
   const imports = graph.edges.filter((e) => e.from === active);
   const source =
     "https://github.com/" +
@@ -95,27 +98,77 @@ function Explorer(session: Session) {
       </div>
       <main>
         <aside>
-          <h3>Files</h3>
-          <input
-            type="search"
-            aria-label="Filter files"
-            placeholder="Filter files…"
-            value={filter}
-            onChange={(e) => search(e.target.value)}
-          />
-          <nav>
-            {graph.files
-              .filter((f) => f.toLowerCase().includes(filter.toLowerCase()))
-              .map((f) => (
+          <div className="switch">
+            <button
+              aria-pressed={view === "files"}
+              onClick={() => setView("files")}
+            >
+              Files
+            </button>
+            <button
+              aria-pressed={view === "insights"}
+              onClick={() => setView("insights")}
+            >
+              Insights
+            </button>
+          </div>
+          {view === "files" ? (
+            <>
+              <input
+                type="search"
+                aria-label="Filter files"
+                placeholder="Filter files…"
+                value={filter}
+                onChange={(e) => search(e.target.value)}
+              />
+              <nav>
+                {graph.files
+                  .filter((f) => f.toLowerCase().includes(filter.toLowerCase()))
+                  .map((f) => (
+                    <button
+                      key={f}
+                      aria-pressed={f === active}
+                      onClick={() => select(f)}
+                    >
+                      {f}
+                    </button>
+                  ))}
+              </nav>
+            </>
+          ) : (
+            <>
+              <h3>Most imported</h3>
+              <p>Direct importers per file</p>
+              {ranked.length === 0 && <p>No internal imports found.</p>}
+              {ranked.slice(0, 5).map((m) => (
                 <button
-                  key={f}
-                  aria-pressed={f === active}
-                  onClick={() => select(f)}
+                  className="rank"
+                  key={m.file}
+                  aria-pressed={active === m.file}
+                  onClick={() => select(m.file)}
                 >
-                  {f}
+                  <span>{m.file}</span>
+                  <b>{m.direct}</b>
                 </button>
               ))}
-          </nav>
+              <h3>Cycle groups · {cycles.length}</h3>
+              {cycles.length === 0 && <p>No cycles in this snapshot.</p>}
+              {cycles.map((group, i) => (
+                <section className="cycle" key={i}>
+                  <p>Group {i + 1}</p>
+                  {group.map((file) => (
+                    <button
+                      key={file}
+                      aria-pressed={active === file}
+                      onClick={() => select(file)}
+                    >
+                      {file}
+                    </button>
+                  ))}
+                </section>
+              ))}
+            </>
+          )}
         </aside>
         <MapView graph={graph} active={active} select={select} />
         <aside>
@@ -137,7 +190,9 @@ function Explorer(session: Session) {
             </div>
           ))}
           <h3>Potential impact · {affected.length}</h3>
-          <p>Direct and indirect importers</p>
+          <p>
+            {direct} direct importers · {affected.length - direct} indirect only
+          </p>
           {affected.map((f) => (
             <button key={f} onClick={() => select(f)}>
               {f}

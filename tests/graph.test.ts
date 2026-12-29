@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { analyze } from "../server/analyze";
-import { impact } from "../src/graph";
+import { metrics } from "../src/metrics";
 test("resolves re-exports, directory indexes, dynamic imports and JS output paths", () => {
   const edges = analyze(
     new Map([
@@ -27,5 +27,14 @@ test("impact includes indirect importers once, even across cycles", () => {
       ["c.js", "import './b'"],
     ]),
   );
-  assert.deepEqual(impact(edges, "a.js"), ["b.js", "c.js"]);
+  assert.deepEqual(
+    metrics({
+      files: ["a.js", "b.js", "c.js"],
+      edges,
+      sha: "",
+      name: "",
+      omitted: 0,
+    }).modules[0].affected,
+    ["b.js", "c.js"],
+  );
 });

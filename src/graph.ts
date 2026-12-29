@@ -5,6 +5,7 @@ export type Graph = {
   omitted: number;
   name: string;
   resources?: Resource[];
+  inventory?: InventoryItem[];
   sha: string;
 };
 export type Resource = {
@@ -12,4 +13,16 @@ export type Resource = {
   label: string;
   file: string;
   line: number;
+};
+export type InventoryItem = {
+  path: string;
+  kind: string;
+  status:
+    | "metadata"
+    | "excluded"
+    | "oversized"
+    | "indexed"
+    | "budget"
+    | "unavailable"
+    | "text only";
 };

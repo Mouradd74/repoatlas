@@ -1,0 +1,48 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { inventory } from "../server/inventory";
+import { pythonIndex } from "../server/python";
+test("fair budget preserves Python behind a large frontend and only catalogs binary models", () => {
+  const paths = [
+    ...Array.from({ length: 300 }, (_, i) => "app/" + i + ".tsx"),
+    "ml/main.py",
+    "ml/model.pt",
+    ".env",
+    "test.py",
+  ];
+  const { queue, items } = inventory(
+    paths.map((path) => ({
+      path,
+      size: 1,
+      type: "blob",
+      mode: path === "test.py" ? "120000" : "100644",
+    })),
+  );
+  assert.equal(items.length, 304);
+  assert.equal(queue.length, 240);
+  assert.ok(queue.some((f) => f.path === "ml/main.py"));
+  assert.deepEqual(
+    items.slice(-3).map((f) => f.status),
+    ["metadata", "excluded", "excluded"],
+  );
+});
+test("parse Python packages and FastAPI without importing code, isolating malformed files", async () => {
+  const result = await pythonIndex(
+    new Map([
+      [
+        "ml/api/main.py",
+        "from ml.models.dkt import DKTModel\nfrom ..models import style\n@app.post('/predict')\nasync def predict(): pass",
+      ],
+      ["ml/models/dkt.py", "raise Exception()"],
+      ["ml/models/style.py", ""],
+      ["broken.py", "def :"],
+    ]),
+  );
+  assert.deepEqual(
+    result.edges.map((e) => e.to),
+    ["ml/models/dkt.py", "ml/models/style.py"],
+  );
+  assert.deepEqual(result.failed, ["broken.py"]);
+  assert.equal(result.resources[0].label, "POST /predict");
+  assert.equal(result.resources[0].line, 3);
+});

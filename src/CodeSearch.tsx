@@ -161,6 +161,9 @@ export function CodeSearch({ graph, id, ai, active, select }: Props) {
       {error && <p role="alert">{error}</p>}
       {preview && (
         <div>
+          {preview.results.notice && (
+            <p role="status">{preview.results.notice}</p>
+          )}
           {claims ? (
             <div className="claims">
               <h3>Answer · Check the cited lines</h3>

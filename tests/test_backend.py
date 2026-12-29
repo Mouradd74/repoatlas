@@ -165,3 +165,12 @@ def test_backup_includes_wal_writes(services, snapshot, tmp_path):
         ).fetchone() == ("ready",)
     with pytest.raises(FileExistsError):
         backup(path)
+
+
+def test_real_redis_counter(services):
+    if not os.environ.get("ATLAS_TEST_REDIS"):
+        pytest.skip("Redis integration is opt-in")
+    queue = services[2]
+    identity = uuid4().hex
+    assert queue.enforce("integration", identity, 1, 30) == 0
+    assert 1 <= queue.enforce("integration", identity, 1, 30) <= 30

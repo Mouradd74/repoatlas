@@ -7,7 +7,7 @@ export type Excerpt = {
   text: string;
 };
 export type Claim = { text: string; references: number[] };
-export type Results = { matches: Excerpt[]; claims?: Claim[] };
+export type Results = { notice?: string; matches: Excerpt[]; claims?: Claim[] };
 
 export function permalink(graph: Graph, source: Excerpt) {
   return (

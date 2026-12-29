@@ -6,6 +6,11 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      redis:
+        image: redis:7.4-alpine
+        ports:
+          - 16379:6379
     steps:
       - uses: actions/checkout@v6
         with:
@@ -16,14 +21,33 @@ jobs:
           cache: npm
       - uses: actions/setup-python@v6
         with:
-          python-version: "3.11"
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install -r requirements.txt
       - run: npm ci --ignore-scripts
       - run: npm run check
       - run: npm test
       - run: npm run build
+      - run: ATLAS_TEST_REDIS=1 python -m pytest -q tests/test_backend.py
+      - run: ruff check backend tests/test_backend.py
+      - run: docker compose config -q
       - run: npx playwright install --with-deps chromium
       - name: Test the bundled app
         run: |
           npm start &
           curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4173/
           npm run e2e
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Start the single-host stack
+        run: |
+          docker compose up --build -d
+          curl --retry 20 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:4173/api/health | grep '"redis":"ok"'
+          docker compose exec -T worker celery -A backend.queue:celery inspect ping --timeout 8
+      - if: failure()
+        run: docker compose logs --tail 60

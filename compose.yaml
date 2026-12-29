@@ -1,0 +1,42 @@
+x-runtime: &runtime
+  build: .
+  environment: &shared
+    REDIS_URL: redis://redis:6379/0
+    ATLAS_DB: /app/var/atlas.sqlite
+  volumes:
+    - database:/app/var
+services:
+  redis:
+    image: redis:7.4-alpine
+    command: redis-server --appendonly yes
+    volumes:
+      - broker:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+  migrate:
+    <<: *runtime
+    command: alembic upgrade head
+  worker:
+    <<: *runtime
+    command: celery -A backend.queue:celery worker --concurrency=2 --loglevel=INFO
+    depends_on: &dependencies
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+  api:
+    <<: *runtime
+    ports:
+      - "127.0.0.1:4173:4173"
+    environment:
+      <<: *shared
+      OPENROUTER_KEY: ${OPENROUTER_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-openai/gpt-4o-mini}
+      OPENROUTER_EMBEDDING_MODEL: ${OPENROUTER_EMBEDDING_MODEL:-openai/text-embedding-3-small}
+    depends_on: *dependencies
+volumes:
+  database:
+  broker:

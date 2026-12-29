@@ -8,15 +8,15 @@
 
 ## Try it locally
 
-Use Node.js 24, npm and Python 3.11+ available as `python3`. Python analysis uses the standard library. The sample graph works offline after installation. GitHub analysis needs a network connection. Both work without an AI key.
+No account required. The sample graph works offline after installation. GitHub scans need network access. Both work without an AI key. Use Docker Compose for the API, worker, migrations and Redis.
 
 ```sh
 git clone https://github.com/Mouradd74/repoatlas.git
 cd repoatlas
-npm ci --ignore-scripts
-npm run build
-npm start
+docker compose up --build
 ```
+
+See [local setup and operations](docs/backend.md) for a native installation, rate limits, backups and recovery.
 
 Open [the explorer](http://127.0.0.1:4173). Select **data/db.ts** in the sample storefront. Three modules import it directly, but the reverse traversal reaches eight files. Select **api/orders.ts** to investigate one path. Drag the background to rotate the view.
 
@@ -46,12 +46,14 @@ For implementation questions such as “How does this project resolve imports?�
 
 ```mermaid
 flowchart LR
-  UI[React + SVG] -->|Repository| API[Express]
-  API -->|Resolve HEAD| GH[GitHub]
+  UI[React + SVG] -->|Repository| API[FastAPI]
+  API -->|Rate limits and job dispatch| Redis
+  Redis --> Worker[Celery]
+  Worker -->|Resolve HEAD| GH[GitHub]
   GH -->|Pinned files| Parser[TypeScript and Python parsers]
-  Parser -->|Edges with line numbers| Store[In-memory graphs]
-  Store --> UI
-  Store --> Search[Local excerpt search]
+  Parser -->|Edges with line numbers| Store[(SQLite WAL)]
+  Store --> API
+  Store --> Search[FTS5 and sqlite-vec]
   Search --> UI
   Search -. Explicit opt-in .-> AI[OpenRouter]
   AI --> Validation[Check citation IDs]
@@ -69,11 +71,11 @@ After analyzing RepoAtlas, enter **Where are strongly connected components detec
 
 ![A local search for strongly connected components in RepoAtlas](docs/search.png)
 
-**Search code** runs locally. The [retriever](server/search.ts) splits camel-case identifiers, gives rare terms more weight and slightly favors the selected file. It previews up to 12 candidates, including fallback context for weak matches. Each excerpt spans at most 18 lines and 900 characters. Longer individual lines are truncated.
+**Search code** runs locally. The [retriever](backend/store.py) uses SQLite FTS5 prefix search, then fills remaining slots with selected-file context. It previews up to 12 candidates, including fallback context for weak matches. Each excerpt spans at most 18 lines and 900 characters. Longer individual lines are truncated.
 
 **Ask** for general code questions or **Explain with OpenRouter** after previewing sends the question and previewed paths and excerpts to the [embeddings endpoint](https://openrouter.ai/docs/api/reference/embeddings). The server orders the shortlist by cosine similarity to the question and sends up to four excerpts with the question to a chat model. Semantic ranking cannot recover a file absent from the shortlist.
 
-The [citation validator](server/assistant.ts) rejects claims with missing or out-of-range source IDs. The app builds links from the scanned revision, path and line range. A valid link confirms the excerpt exists. Read it to verify the model’s interpretation.
+The [citation validator](backend/answers.py) rejects claims with missing or out-of-range source IDs. The app builds links from the scanned revision, path and line range. A valid link confirms the excerpt exists. Read it to verify the model’s interpretation.
 
 The demo supports local graph questions. Analyze a repository to enable code search and source explanations.
 
@@ -83,12 +85,12 @@ Copy `.env.example` to `.env` if you do not already have one. Set `OPENROUTER_KE
 
 ## Scope and trade-offs
 
-- Local use only. The server binds to 127.0.0.1 and keeps the ten most recent graphs and their source excerpts in memory. Public hosting would need authentication and spending controls.
+- Single-host local use. Snapshots expire after 24 hours. The app is account-free and restricted to public repositories. Do not expose it directly to the internet. Rate limits do not impose a hard monetary cap.
 - The full GitHub tree is inventoried before downloading. The local scanner budgets 240 files, 256,000 bytes per file and 6 MB total across language groups. Truncated trees are rejected. **Scan coverage** lists skipped paths and reasons.
 - Python imports, relative packages, common route decorators and selected library imports are extracted via the [Python AST helper](server/python_index.py). With an unavailable parser or malformed Python, source is searchable as text only. Dynamic imports and custom module paths may be unresolved.
 - Markdown, SQL and selected configuration files are text-searchable. Model binaries remain metadata only. Repository content is never imported or deserialized as a model.
 - TypeScript supports relative imports, re-exports, literal dynamic imports, CommonJS require calls and basic wildcard mappings from the root tsconfig. Type-only imports count as links. Full bundler resolution is outside this version.
-- Two distinct repository scans can run at once. Identical requests share a job. The server checks HEAD before reusing a complete in-memory snapshot and retries a failed source download once.
+- Two distinct repository scans can run at once. Identical requests share a job. Completed scans can be served from cache for two minutes. Each failed source download is retried once.
 - Anonymous GitHub quotas and an 85-second scan fetch timeout can interrupt scans.
 
 ## Regression benchmark
@@ -108,5 +110,7 @@ Run `npm run benchmark` to check the [pinned mixed-language repository](https://
 One oversized SQL file, nine excluded paths and seventeen metadata-only entries account for the remaining 27 files. The benchmark checks this snapshot separately from offline CI.
 
 ## Verification
+
+Run `python -m pytest -q tests/test_backend.py` after building the UI. Set `ATLAS_TEST_REDIS=1` for the live Redis counter check.
 
 `npm run check` checks types and formatting. `npm test` runs parser, traversal and mocked integration tests without credentials. With the server running and Chrome installed, run `npm run e2e` to exercise the built UI. [CI](.github/workflows/ci.yml) uses Chromium.

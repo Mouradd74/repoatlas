@@ -35,7 +35,11 @@ flowchart LR
   GH -->|Pinned files| Parser[TypeScript parser]
   Parser -->|Edges with line numbers| Store[In-memory graphs]
   Store --> UI
-  Store -. Optional question .-> AI[OpenRouter]
+  Store --> Search[Local excerpt search]
+  Search --> UI
+  Search -. Explicit opt-in .-> AI[OpenRouter]
+  AI --> Validation[Check citation IDs]
+  Validation --> UI
 ```
 
 - [Snapshot loader](server/github.ts) resolves a commit before fetching files with six workers. It reads public source as text and never executes repository code.
@@ -43,15 +47,27 @@ flowchart LR
 - [Impact traversal](src/metrics.ts) follows reverse edges with a visited set so cycles terminate. A static dependency marks a candidate for testing. It cannot prove a runtime failure.
 - [Renderer](src/MapView.tsx) projects Three.js vectors into SVG. The [layout](src/layout.ts) balances repulsion against import links or folder anchors in two dimensions, then adds depth for rotation. Distance is a visual aid. Only edges establish dependencies.
 
-## Optional AI
+## Find code and check the evidence
 
-Copy `.env.example` to `.env`, set `OPENROUTER_KEY`, choose an available model with `OPENROUTER_MODEL`, then restart the server. After analyzing a repository, try asking “Which files import the parser and where?”
+After analyzing RepoAtlas, enter **Where are strongly connected components detected?** in the source search box. Open an excerpt to inspect its code, jump to the corresponding lines on GitHub, or select the file in the map.
 
-Only a submitted question triggers an OpenRouter call. The server sends the question and graph metadata, including paths, edges and line numbers. Source bodies stay out of the prompt. Provider charges may apply. Verify generated claims against the source links.
+![A local search for strongly connected components in RepoAtlas](docs/search.png)
+
+**Search code** runs locally. The [retriever](server/search.ts) splits camel-case identifiers, gives rare terms more weight and slightly favors the selected file. It previews up to 12 candidates, including fallback context for weak matches. Each excerpt spans at most 18 lines and 900 characters. Longer individual lines are truncated.
+
+**Explain with OpenRouter** sends the question and previewed paths and excerpts to the [embeddings endpoint](https://openrouter.ai/docs/api/reference/embeddings). The server orders the shortlist by cosine similarity to the question and sends up to four excerpts with the question to a chat model. Semantic ranking cannot recover a file absent from the shortlist.
+
+The [citation validator](server/assistant.ts) rejects claims with missing or out-of-range source IDs. The app builds links from the scanned revision, path and line range. A valid link confirms the excerpt exists. Read it to verify the model’s interpretation.
+
+**Ask the graph** is a separate option that sends the question and graph metadata only. It can explain import relationships without sharing source bodies.
+
+### Optional provider setup
+
+Copy `.env.example` to `.env` if you do not already have one. Set `OPENROUTER_KEY`, then restart the server. The defaults are `openai/text-embedding-3-small` and `openai/gpt-4o-mini`. Override them with `OPENROUTER_EMBEDDING_MODEL` and `OPENROUTER_MODEL`. Use a chat model supporting JSON output. Provider calls can incur charges. Review the preview before sharing code.
 
 ## Scope and trade-offs
 
-- Local use only. The server binds to 127.0.0.1 and keeps the ten most recent graphs in memory. Public hosting would need authentication and spending controls.
+- Local use only. The server binds to 127.0.0.1 and keeps the ten most recent graphs and their source excerpts in memory. Public hosting would need authentication and spending controls.
 - Each scan takes the first 60 eligible files in GitHub tree order, up to 64,000 bytes each. The skipped count covers oversized and over-limit candidates after exclusions. A partial graph can miss callers. Truncated trees are rejected.
 - Relative imports, re-exports, literal dynamic imports and CommonJS require calls are supported. Package aliases, computed paths and full bundler resolution are outside this version. Type-only imports count as links.
 - Anonymous GitHub quotas and a 30-second fetch timeout can interrupt scans.

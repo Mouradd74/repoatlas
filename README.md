@@ -4,7 +4,9 @@
 
 **If I change this file, what else should I test?** RepoAtlas turns a public Python, JavaScript or TypeScript repository into a rotatable map. Select any module to see its dependencies, follow imports to their exact lines on GitHub, and trace the files that depend on it.
 
-![RepoAtlas showing the eight direct and indirect importers of data/db.ts in the example storefront](docs/explorer.png)
+![RepoAtlas tracing a Python API to three ML modules alongside a cited answer](docs/workspace.png)
+
+Press **⌘K** or **Ctrl+K** to jump to a file. Use **Direct links only** to focus on its immediate neighbors, then ask a question in the resizable side panel while keeping the graph in view.
 
 ## Try it locally
 

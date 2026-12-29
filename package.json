@@ -4,7 +4,8 @@
   "description": "Explore how files in a TypeScript or JavaScript repository depend on one another.",
   "scripts": {
     "test": "node --import tsx --test tests/*.test.ts",
-    "check": "tsc && prettier --check src server tests"
+    "check": "tsc && prettier --check src server tests",
+    "start": "node --env-file-if-exists=.env --import tsx server/index.ts"
   },
   "keywords": [],
   "author": "",

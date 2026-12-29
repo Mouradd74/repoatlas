@@ -335,3 +335,56 @@ def test_atomic_budget_and_usage(services, monkeypatch):
                 "SELECT cost,tokens FROM usage WHERE rowid=?", tickets
             ).fetchone()
         ) == (0.003, 37)
+
+
+def test_route_and_filename_ranking(services):
+    store = services[0]
+    rows = [
+        {"path": "notes.md", "text": "payment history"},
+        {"path": "notes.md", "text": "more payment history"},
+        {"path": "api.py", "text": '@app.get("/payments/history")'},
+        {"path": "ui/PaymentHistory.tsx", "text": "export default Page"},
+    ]
+    ranked = store.rerank(rows, ["payment", "history", "endpoint"])
+    assert [r["path"] for r in ranked][:2] == ["api.py", "ui/PaymentHistory.tsx"]
+
+
+def test_budget_prevents_http(services, snapshot, monkeypatch):
+    _, answers, _, api = services
+    monkeypatch.setenv("ATLAS_DAILY_USD", "0")
+    monkeypatch.setattr(api, "enforce", lambda *args: 0)
+    monkeypatch.setattr(
+        answers.httpx, "post", lambda *a, **kw: pytest.fail("HTTP issued")
+    )
+    monkeypatch.setattr(api, "limit", lambda *args: True)
+    result = api.find(
+        api.Query(id=snapshot, file="a.py", question="predict", explain=True), None
+    )
+    assert result["source"] == "local" and "budget" in result["notice"]
+
+
+def test_transient_error_retries_other_model(services, snapshot, monkeypatch):
+    store, answers, *_ = services
+    models = []
+    monkeypatch.setenv("OPENROUTER_MODEL", "simple")
+    monkeypatch.setenv("OPENROUTER_COMPLEX_MODEL", "complex")
+
+    def provider(route, model, **kw):
+        if route == "embeddings":
+            raise httpx.ReadTimeout("offline")
+        models.append(model)
+        if model == "complex":
+            raise httpx.ReadTimeout("offline")
+        return {"choices": [{"message": {"content": '{"claims":[]}'}}]}
+
+    monkeypatch.setattr(answers, "request", provider)
+    result = answers.explain(
+        snapshot,
+        store.search(snapshot, "predict", "a.py"),
+        {},
+        "Why does this fail?",
+        "a.py",
+        "",
+    )
+    assert models == ["complex", "simple"] and result["retrieval"] == "keyword"
+    assert result["fallback"] and not result["claims"]

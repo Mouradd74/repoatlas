@@ -21,14 +21,14 @@ In a second terminal, activate the environment and run `npm run worker`. In a th
 
 Check [storage health](http://127.0.0.1:4173/api/health) and [API docs](http://127.0.0.1:4173/api/docs). Health checks the database and broker connection. Check worker availability separately with `celery -A backend.queue:celery inspect ping`.
 
-For the original in-memory prototype, use `npm run start:memory` instead of the worker and API. It has no durable state or Redis throttling.
+For the original in-memory prototype, use `npm run start:memory` instead of the worker and API. It supports local search only and has no durable state or Redis throttling.
 
 ## Request lifecycle
 
 1. POST `/api/map` with `{"repo":"Mouradd74/thesis"}`. Include `"refresh":true` to bypass the two-minute ready cache. Concurrent requests for one repository share an active job.
 2. Poll GET `/api/jobs/{id}` while the status is 202. A 200 response contains the graph and revision. The browser saves the ID in its URL fragment. Anyone with access to this local API and an ID can read that public snapshot.
-3. POST `/api/search` with the job ID, an indexed file path and a question. FTS5 searches only that job. Explicit AI requests embed up to twelve candidates, reuse vectors for the same job, chunk and model, and rank by cosine distance. Answers are cached per snapshot and request fingerprint. Provider-reported token and cost values are recorded when available.
-4. If the embedding request fails, the chat model can use the lexical shortlist. When chat fails or citations are invalid the API returns source excerpts. If Redis is offline, existing local searches remain available and new scans and paid calls are blocked.
+3. POST `/api/search` with the job ID, an indexed file path and a question. FTS5 searches only that job. Explicit AI requests embed up to twelve candidates, reuse matching vectors across scans of the same repository, and rank by cosine distance. Answers are cached per snapshot and request fingerprint. Provider-reported token and cost values are recorded when available.
+4. If the embedding request fails, the chat model can use the lexical shortlist. On chat errors or invalid citations the API tries a second model before returning local excerpts. See [retrieval and trust boundaries](retrieval.md). If Redis is offline, existing local searches remain available and new scans and paid API requests are blocked.
 
 ## Limits and storage
 

@@ -571,3 +571,12 @@ dialog form {
     grid-template-rows: auto auto;
   }
 }
+
+.research .origin {
+  display: block;
+  margin: 10px 0 6px;
+  color: #7ce6cf;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}

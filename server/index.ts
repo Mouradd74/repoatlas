@@ -2,7 +2,7 @@ import express from "express";
 import { rateLimit } from "express-rate-limit";
 import { randomUUID } from "node:crypto";
 import { load, repository } from "./github";
-import { answer, explain } from "./assistant";
+
 import { shortlist } from "./search";
 
 const app = express();
@@ -41,7 +41,7 @@ app.post("/api/map", async (req, res) => {
     const id = randomUUID();
     if (graphs.size >= 10) graphs.delete(graphs.keys().next().value!);
     graphs.set(id, snapshot);
-    res.json({ graph, id, ai: Boolean(process.env.OPENROUTER_KEY) });
+    res.json({ graph, id, ai: false });
   } catch {
     res.status(400).json({
       error:
@@ -69,44 +69,7 @@ app.post("/api/search", async (req, res) => {
       (/\b(it|that|this|they|those)\b/i.test(question) ? " " + prior : ""),
     file,
   );
-  if (req.body.explain !== true || !matches.length)
-    return res.json({ matches });
-  try {
-    return res.json(
-      await explain(matches, question, {
-        graph: { ...snapshot.graph, inventory: undefined },
-        file,
-        previous: prior,
-      }),
-    );
-  } catch {
-    return res.status(502).json({
-      error:
-        "Could not get a cited answer. Check your OpenRouter settings or try another question.",
-    });
-  }
-});
-app.post("/api/ask", async (req, res) => {
-  const graph = graphs.get(req.body?.id)?.graph;
-  const question = req.body?.question;
-  if (
-    !graph ||
-    typeof question !== "string" ||
-    !question.trim() ||
-    question.length > 500
-  )
-    return res
-      .status(400)
-      .json({ error: "Reload the graph and ask a short question." });
-  try {
-    res.json({
-      answer: await answer({ ...graph, inventory: undefined }, question),
-    });
-  } catch {
-    res.status(502).json({
-      error: "OpenRouter unavailable. Check the key, model and account limits.",
-    });
-  }
+  res.json({ matches, source: "local" });
 });
 app.use(express.static("dist"));
 app.listen(4173, "127.0.0.1", () => console.log("http://127.0.0.1:4173"));

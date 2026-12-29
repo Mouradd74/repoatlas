@@ -32,7 +32,7 @@ Press **Analyze** to scan RepoAtlas itself. Choose **server/github.ts** and foll
 
 Press **Ask** or Enter to get an answer. Try “What is the most imported file?” followed by “Who imports it?” The first question counts distinct direct importers locally and selects the winner when there is no tie. Counts include tests and type imports. Repositories change, so each answer applies to the scanned revision.
 
-For implementation questions such as “How does this project resolve imports?”, **Ask** uses OpenRouter and displays cited lines. It includes the selected file path, graph metadata and up to 750 characters from the previous exchange. **Clear** resets the conversation. Use **Search code** for local results without a provider call.
+For implementation questions such as “How does this project resolve imports?”, **Ask** uses OpenRouter and displays cited lines. It includes the selected file path, retrieved evidence and up to 750 characters from the previous exchange. **Clear** resets the conversation. Use **Search code** for local results without a provider call.
 
 ## Architecture views
 
@@ -75,7 +75,9 @@ After analyzing RepoAtlas, enter **Where are strongly connected components detec
 
 **Search code** runs locally. The [retriever](backend/store.py) uses SQLite FTS5 prefix search, then fills remaining slots with selected-file context. It previews up to 12 candidates, including fallback context for weak matches. Each excerpt spans at most 18 lines and 900 characters. Longer individual lines are truncated.
 
-**Ask** for general code questions or **Explain with OpenRouter** after previewing sends the question and previewed paths and excerpts to the [embeddings endpoint](https://openrouter.ai/docs/api/reference/embeddings). The server orders the shortlist by cosine similarity to the question and sends up to four excerpts with the question to a chat model. Semantic ranking cannot recover a file absent from the shortlist.
+**Ask** routes implementation, dependency, architecture and debugging questions to one of two chat models. It can send up to twelve candidates for embedding and four retrieved excerpts for chat. The assistant shows when an answer came from local analysis, AI or cache. Full-snapshot embedding is an explicit paid operation.
+
+On eight development questions about a real Python and TypeScript repository, local search retrieved the expected file in the first four excerpts for **8/8 questions**, up from 5/8. [Reproduce the benchmark and inspect routing, spending limits and prompt-injection defenses](docs/retrieval.md).
 
 The [citation validator](backend/answers.py) rejects claims with missing or out-of-range source IDs. The app builds links from the scanned revision, path and line range. A valid link confirms the excerpt exists. Read it to verify the model’s interpretation.
 
@@ -83,7 +85,7 @@ The demo supports local graph questions. Analyze a repository to enable code sea
 
 ### Optional provider setup
 
-Copy `.env.example` to `.env` if you do not already have one. Set `OPENROUTER_KEY`, then restart the server. The defaults are `openai/text-embedding-3-small` and `openai/gpt-4o-mini`. Override them with `OPENROUTER_EMBEDDING_MODEL` and `OPENROUTER_MODEL`. Use a chat model supporting JSON output. Provider calls can incur charges. Review the preview before sharing code.
+Copy `.env.example` to `.env` if you do not already have one. Set `OPENROUTER_KEY`, then restart the server. The defaults are `openai/text-embedding-3-small`, `openai/gpt-4o-mini` and `openai/gpt-4.1-mini`. See [.env.example](.env.example) for model overrides and spending controls. Use a chat model supporting JSON output. Provider calls can incur charges. Review the preview before sharing code.
 
 ## Scope and trade-offs
 

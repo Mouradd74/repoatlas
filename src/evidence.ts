@@ -7,7 +7,16 @@ export type Excerpt = {
   text: string;
 };
 export type Claim = { text: string; references: number[] };
-export type Results = { notice?: string; matches: Excerpt[]; claims?: Claim[] };
+export type Results = {
+  source?: "AI" | "cache" | "local";
+  model?: string;
+  intent?: string;
+  retrieval?: string;
+  fallback?: boolean;
+  notice?: string;
+  matches: Excerpt[];
+  claims?: Claim[];
+};
 
 export function permalink(graph: Graph, source: Excerpt) {
   return (

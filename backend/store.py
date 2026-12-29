@@ -57,13 +57,53 @@ def publish(job, snapshot):
             )
 
 
+def stem(word):
+    return re.sub(r"(?<=.{4})(?:ing|ed|ion|s)$", "", word.lower())
+
+
+def rerank(rows, terms):
+    """Favor named modules and declarations while retaining FTS relevance."""
+    words = set(terms)
+
+    def score(pair):
+        rank, row = pair
+        name = Path(row["path"]).stem
+        tokens = re.sub(r"([a-z])([A-Z])", r"\1 \2", name)
+        tokens = re.sub(r"([A-Z])([A-Z][a-z])", r"\1 \2", tokens)
+        identifiers = {stem(w) for w in re.findall(r"[^_\W]+", tokens)}
+        overlap = len(identifiers & words)
+        value = 1 / (1 + rank / 8) + overlap / max(1, len(identifiers))
+        if words & {"endpoint", "route", "api", "expos", "expose", "handler"}:
+            for route in re.findall(
+                r"(?:@|\b)\w+\.(?:get|post|put|delete|patch)\([\"']([^\"']+)",
+                row["text"],
+                re.IGNORECASE,
+            ):
+                value += len({stem(w) for w in re.findall(r"\w+", route)} & words)
+        return -value
+
+    primary, extra = [], []
+    seen = set()
+    for _, row in sorted(enumerate(rows), key=score):
+        (extra if row["path"] in seen else primary).append(row)
+        seen.add(row["path"])
+    return primary[:4] + extra + primary[4:]
+
+
 def search(job, question, file):
     terms = [
-        w.lower()
+        stem(w)
         for w in re.findall(r"\w+", question)
         if w.lower()
         not in {
             "how",
+            "which",
+            "do",
+            "on",
+            "of",
+            "why",
+            "can",
+            "from",
             "does",
             "the",
             "in",
@@ -86,9 +126,10 @@ def search(job, question, file):
         rows = []
         if query:
             rows = db.execute(
-                f"SELECT {fields} FROM chunks WHERE chunks MATCH ? AND job=? ORDER BY rank LIMIT 32",
+                f"SELECT {fields} FROM chunks WHERE chunks MATCH ? AND job=? ORDER BY rank LIMIT 96",
                 (query, job),
             ).fetchall()
+            rows = rerank(rows, terms)
         # Include context from the selected file when natural language misses identifiers.
         rows.extend(
             db.execute(
@@ -111,3 +152,4 @@ def cleanup():
             (now - 86400,),
         )
         db.execute("DELETE FROM jobs WHERE updated<?", (now - 86400,))
+        db.execute("DELETE FROM embedding_cache WHERE touched<?", (now - 86400 * 7,))

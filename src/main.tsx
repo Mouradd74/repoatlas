@@ -2,7 +2,7 @@ import { FileTree, Coverage } from "./Inventory";
 import { Hierarchy, Infrastructure } from "./Architecture";
 import { post } from "./api";
 import { CodeSearch } from "./CodeSearch";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { metrics } from "./metrics";
 import { type Graph } from "./graph";
@@ -243,9 +243,27 @@ function Explorer(session: Session) {
 }
 
 function App() {
+  const [repository, edit] = useState("Mouradd74/repoatlas");
+  const [stage, progress] = useState("Mapping…");
   const [session, set] = useState(demo),
     [busy, wait] = useState(false),
     [error, warn] = useState("");
+  useEffect(() => {
+    const match = location.hash.match(/^#scan=([a-f0-9]{32})$/);
+    if (!match) return;
+    wait(true);
+    progress("Restoring…");
+    fetch("/api/jobs/" + match[1], { signal: AbortSignal.timeout(10000) })
+      .then(async (response) => {
+        if (response.status !== 200)
+          throw Error("Snapshot unavailable. Analyze again.");
+        const restored: Session = await response.json();
+        set(restored);
+        edit(restored.graph.name);
+      })
+      .catch((e) => warn(String(e)))
+      .finally(() => wait(false));
+  }, []);
   return (
     <>
       <header>
@@ -257,10 +275,14 @@ function App() {
         onSubmit={async (e) => {
           e.preventDefault();
           const repo = new FormData(e.currentTarget).get("repo");
+          progress("Mapping…");
           wait(true);
           warn("");
           try {
-            set(await post<Session>("map", { repo }));
+            const next = await post<Session>("map", { repo }, progress);
+            set(next);
+            if ("state" in next)
+              history.replaceState(null, "", "#scan=" + next.id);
           } catch (err) {
             warn(String(err));
           } finally {
@@ -273,15 +295,18 @@ function App() {
           aria-label="Public GitHub repository"
           placeholder="github.com/owner/repository or owner/repo"
           required
-          defaultValue="Mouradd74/repoatlas"
+          value={repository}
+          disabled={busy}
+          onChange={(e) => edit(e.target.value)}
         />
         <button disabled={busy} className="primary">
-          {busy ? "Mapping…" : "Analyze →"}
+          {busy ? stage : "Analyze →"}
         </button>
         <button
           type="button"
           disabled={busy}
           onClick={() => {
+            history.replaceState(null, "", location.pathname);
             set(demo);
             warn("");
           }}

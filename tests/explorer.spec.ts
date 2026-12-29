@@ -179,3 +179,30 @@ test("ML path filter surfaces Python, artifacts and local evidence", async ({
   await page.getByRole("button", { name: "Where is ML implemented?" }).click();
   await expect(page.locator(".claims")).toContainText("PyTorch");
 });
+
+test("queued jobs progress to an indexed workspace", async ({ page }) => {
+  const graph = {
+    files: ["api.py"],
+    name: "sample/async",
+    sha: "123",
+    edges: [],
+    omitted: 0,
+  };
+  let polls = 0;
+  await page.route("**/api/map", (route) =>
+    route.fulfill({ status: 202, json: { id: "xyz", state: "queued" } }),
+  );
+  await page.route("**/api/jobs/xyz", (route) => {
+    polls++;
+    return polls === 1
+      ? route.fulfill({ status: 202, json: { id: "xyz", state: "running" } })
+      : route.fulfill({
+          json: { id: "xyz", state: "ready", graph, ai: false },
+        });
+  });
+  await page.goto("http://127.0.0.1:4173");
+  await page.getByRole("button", { name: /Analyze/ }).click();
+  await expect(page.getByText("Queued…")).toBeVisible();
+  await expect(page.getByText("Indexing…")).toBeVisible();
+  await expect(page.getByText("sample/async")).toBeVisible();
+});

@@ -1,3 +1,4 @@
+import { Icon, Jump } from "./Workspace";
 import { FileTree, Coverage } from "./Inventory";
 import { Hierarchy, Infrastructure } from "./Architecture";
 import { post } from "./api";
@@ -9,11 +10,22 @@ import { type Graph } from "./graph";
 import { sample } from "./sample";
 import { MapView } from "./MapView";
 import "./style.css";
+import "./workspace.css";
 
 type Session = { graph: Graph; id: string; ai: boolean };
 const demo = { graph: sample, id: "", ai: false };
 function Explorer(session: Session) {
   const { graph } = session;
+  const [wide, focus] = useState(false),
+    [hidden, collapse] = useState(false);
+  const [width, size] = useState(345);
+  const [scope, scopeTo] = useState(graph.files.length > 45);
+  function go(file: string) {
+    search("");
+    select(file);
+    focus(false);
+  }
+
   const [diagram, setDiagram] = useState("Map");
   const Diagram =
     diagram === "Map"
@@ -44,6 +56,16 @@ function Explorer(session: Session) {
       ),
     };
   }, [graph, filter]);
+  const frame = visible.files.includes(active) ? visible : graph;
+  const nearby = useMemo(() => {
+    if (!scope || filter || diagram !== "Map") return frame;
+    const edges = graph.edges.filter(
+      (e) => e.from === active || e.to === active,
+    );
+    if (!edges.length) return frame;
+    const linked = new Set(edges.flatMap((e) => [e.to, e.from]));
+    return { ...frame, files: frame.files.filter((f) => linked.has(f)), edges };
+  }, [active, frame, scope, filter, graph, diagram]);
   const imports = graph.edges.filter((e) => e.from === active);
   const source =
     "https://github.com/" +
@@ -54,36 +76,51 @@ function Explorer(session: Session) {
     active.split("/").map(encodeURIComponent).join("/");
   return (
     <>
-      <div className="summary">
-        <strong>{graph.name}</strong>
-        <span>
-          {graph.files.length} files · {graph.edges.length} links{" "}
-          {graph.omitted > 0 && " · " + graph.omitted + " skipped"}
-        </span>
+      <div className="toolbar">
+        <button
+          className="iconBtn"
+          aria-label="Toggle explorer"
+          aria-pressed={!hidden}
+          onClick={() => {
+            focus(false);
+            collapse(!hidden);
+          }}
+        >
+          <Icon name="Panel" />
+        </button>
+        <div className="summary">
+          <strong>{graph.name}</strong>
+          <span>
+            {graph.files.length} files · {graph.edges.length} links
+          </span>
+        </div>
+        <div className="switch diagrams">
+          {(["Map", "Hierarchy", "Infrastructure"] as const).map((name) => (
+            <button
+              key={name}
+              aria-pressed={name === diagram}
+              onClick={() => setDiagram(name)}
+            >
+              <Icon name={name} />
+              {name}
+            </button>
+          ))}
+        </div>
+        <Jump files={graph.files} select={go} />
+        <button
+          className="iconBtn"
+          aria-label="Focus diagram"
+          aria-pressed={wide}
+          onClick={() => focus(!wide)}
+        >
+          <Icon name="Focus" />
+        </button>
       </div>
-
-      <Coverage graph={graph} />
-      <CodeSearch
-        {...session}
-        active={active}
-        select={(file) => {
-          search("");
-          select(file);
-        }}
-      />
-      <div className="switch diagrams">
-        {["Map", "Hierarchy", "Infrastructure"].map((name) => (
-          <button
-            key={name}
-            aria-pressed={name === diagram}
-            onClick={() => setDiagram(name)}
-          >
-            {name}
-          </button>
-        ))}
-      </div>
-      <main>
-        <aside>
+      <main
+        className={wide ? "wide" : hidden ? "hiddenLeft" : ""}
+        style={{ "--rail": width + "px" } as React.CSSProperties}
+      >
+        <aside className="explorer">
           <div className="switch">
             <button
               aria-pressed={view === "files"}
@@ -171,72 +208,113 @@ function Explorer(session: Session) {
               ))}
             </>
           )}
+          <Coverage graph={graph} />
         </aside>
-        <Diagram
-          key={
-            visible.files === graph.files || !visible.files.includes(active)
-              ? "full"
-              : "filtered-" + filter
-          }
-          graph={visible.files.includes(active) ? visible : graph}
-          active={active}
-          select={select}
-        />
-        <aside>
-          <h3>Selected file</h3>
-          <strong>{active}</strong>
-          {graph.sha && (
-            <p>
-              <a href={source} target="_blank" rel="noreferrer">
-                Open source ↗
-              </a>
-            </p>
-          )}
-          {graph.resources
-            ?.filter((r) => r.file === active && r.kind === "ML")
-            .map((r) => (
-              <p key={r.label}>
-                ML library ·{" "}
-                <a
-                  href={source + "#L" + r.line}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {r.label} ↗
+        <section className="stage">
+          <Diagram
+            key={diagram + JSON.stringify(nearby.files)}
+            graph={nearby}
+            active={active}
+            select={select}
+          />
+          <div className="statusline">
+            <span>{nearby.files.length} files in view</span>
+            {diagram === "Map" && !filter && (
+              <button aria-pressed={scope} onClick={() => scopeTo(!scope)}>
+                Direct links only
+              </button>
+            )}
+            <span>{graph.sha ? graph.sha.slice(0, 7) : "Sample project"}</span>
+          </div>
+        </section>
+        <div className="rail">
+          <div
+            className="resize"
+            role="separator"
+            aria-label="Resize sidebar"
+            aria-valuenow={width}
+            aria-valuemin={310}
+            aria-valuemax={520}
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+                e.preventDefault();
+                size(
+                  Math.min(
+                    520,
+                    Math.max(310, width + (e.key === "ArrowLeft" ? 20 : -20)),
+                  ),
+                );
+              }
+            }}
+            onPointerDown={(e) =>
+              e.currentTarget.setPointerCapture(e.pointerId)
+            }
+            onPointerMove={(e) => {
+              if (e.currentTarget.hasPointerCapture(e.pointerId))
+                size(
+                  Math.min(520, Math.max(310, window.innerWidth - e.clientX)),
+                );
+            }}
+          />
+          <CodeSearch {...session} active={active} select={go} />
+          <aside className="inspector" key={active}>
+            <h3>Selected file</h3>
+            <strong>{active}</strong>
+            {graph.sha && (
+              <p>
+                <a href={source} target="_blank" rel="noreferrer">
+                  Open source ↗
                 </a>
               </p>
+            )}
+            {graph.resources
+              ?.filter((r) => r.file === active && r.kind === "ML")
+              .map((r) => (
+                <p key={r.label}>
+                  ML library ·{" "}
+                  <a
+                    href={source + "#L" + r.line}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {r.label} ↗
+                  </a>
+                </p>
+              ))}
+            <h3>Imports · {imports.length}</h3>
+            {imports.map((e) => (
+              <div className="row" key={e.to}>
+                <button onClick={() => select(e.to)}>{e.to}</button>
+                {graph.sha && (
+                  <a
+                    href={source + "#L" + e.line}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    L{e.line} ↗
+                  </a>
+                )}
+              </div>
             ))}
-          <h3>Imports · {imports.length}</h3>
-          {imports.map((e) => (
-            <div className="row" key={e.to}>
-              <button onClick={() => select(e.to)}>{e.to}</button>
-              {graph.sha && (
-                <a
-                  href={source + "#L" + e.line}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  L{e.line} ↗
-                </a>
-              )}
-            </div>
-          ))}
-          <h3>Potential impact · {affected.length}</h3>
-          <p>
-            {direct} direct importers · {affected.length - direct} indirect only
-          </p>
-          {affected.map((f) => (
-            <button
-              key={f}
-              onClick={() => {
-                if (!visible.files.includes(f)) search("");
-                select(f);
-              }}
-            >
-              {f}
-            </button>
-          ))}
-        </aside>
+            <h3>Potential impact · {affected.length}</h3>
+            <p>
+              {direct} direct importers · {affected.length - direct} indirect
+              only
+            </p>
+            {affected.map((f) => (
+              <button
+                key={f}
+                onClick={() => {
+                  if (!visible.files.includes(f)) search("");
+                  select(f);
+                }}
+              >
+                {f}
+              </button>
+            ))}
+          </aside>
+        </div>
       </main>
     </>
   );
@@ -267,59 +345,58 @@ function App() {
   return (
     <>
       <header>
-        <b>◈</b> RepoAtlas <span>Dependency explorer</span>
-        <a href="https://github.com/Mouradd74/repoatlas">GitHub ↗</a>
-      </header>
-      <form
-        className="bar"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          const repo = new FormData(e.currentTarget).get("repo");
-          progress("Mapping…");
-          wait(true);
-          warn("");
-          try {
-            const next = await post<Session>("map", { repo }, progress);
-            set(next);
-            if ("state" in next)
-              history.replaceState(null, "", "#scan=" + next.id);
-          } catch (err) {
-            warn(String(err));
-          } finally {
-            wait(false);
-          }
-        }}
-      >
-        <input
-          name="repo"
-          aria-label="Public GitHub repository"
-          placeholder="github.com/owner/repository or owner/repo"
-          required
-          value={repository}
-          disabled={busy}
-          onChange={(e) => edit(e.target.value)}
-        />
-        <button disabled={busy} className="primary">
-          {busy ? stage : "Analyze →"}
-        </button>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => {
-            history.replaceState(null, "", location.pathname);
-            set(demo);
+        <div className="brand">
+          <Icon name="Logo" />
+          RepoAtlas
+        </div>
+        <form
+          className="bar"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const repo = new FormData(e.currentTarget).get("repo");
+            progress("Mapping…");
+            wait(true);
             warn("");
+            try {
+              const next = await post<Session>("map", { repo }, progress);
+              set(next);
+              if ("state" in next)
+                history.replaceState(null, "", "#scan=" + next.id);
+            } catch (err) {
+              warn(String(err));
+            } finally {
+              wait(false);
+            }
           }}
         >
-          Demo
-        </button>
-      </form>
+          <input
+            name="repo"
+            aria-label="Public GitHub repository"
+            placeholder="github.com/owner/repository or owner/repo"
+            required
+            value={repository}
+            disabled={busy}
+            onChange={(e) => edit(e.target.value)}
+          />
+          <button disabled={busy} className="primary">
+            {busy ? stage : "Analyze →"}
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              history.replaceState(null, "", location.pathname);
+              set(demo);
+              warn("");
+            }}
+          >
+            Demo
+          </button>
+        </form>
+        <a href="https://github.com/Mouradd74/repoatlas">GitHub ↗</a>
+      </header>
       {error && <p role="alert">{error}</p>}
       <Explorer key={session.id} {...session} />
-      <footer>
-        Static analysis · Python, JavaScript and TypeScript · Full snapshot
-        counts · Filter files to focus the map
-      </footer>
     </>
   );
 }

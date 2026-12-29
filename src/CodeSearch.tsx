@@ -1,3 +1,4 @@
+import { Icon } from "./Workspace";
 import { useState } from "react";
 import { graphFact, type Fact } from "./questions";
 import { post } from "./api";
@@ -71,6 +72,10 @@ export function CodeSearch({ graph, id, ai, active, select }: Props) {
   const { matches = [], claims } = preview?.results ?? {};
   return (
     <section className="research" aria-label="Code search">
+      <div className="railtitle">
+        <Icon name="Spark" />
+        Ask RepoAtlas <span>{!id ? "Demo" : ai ? "AI enabled" : "Local"}</span>
+      </div>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -83,6 +88,12 @@ export function CodeSearch({ graph, id, ai, active, select }: Props) {
           placeholder="Ask about this codebase…"
           maxLength={500}
           value={question}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              run(active, true);
+            }
+          }}
           onChange={(e) => {
             setQuestion(e.target.value);
             setFact(undefined);

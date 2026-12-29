@@ -336,3 +336,28 @@ footer {
     margin: 5px;
   }
 }
+.research .primary {
+  color: #09201d;
+}
+.research .primary:hover {
+  color: #79efd0;
+}
+.prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 3px;
+}
+.prompts button,
+.claims button {
+  padding: 4px 9px;
+  font-size: 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.research small {
+  color: #99abc2;
+}
+.claims p {
+  line-height: 1.7;
+}

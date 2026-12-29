@@ -10,57 +10,6 @@ import "./style.css";
 
 type Session = { graph: Graph; id: string; ai: boolean };
 const demo = { graph: sample, id: "", ai: false };
-function Assistant({ id, ai }: Session) {
-  const [output, setOutput] = useState(""),
-    [busy, setBusy] = useState(false);
-  return (
-    <>
-      <h3>Ask the graph</h3>
-      {ai ? (
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            const question = new FormData(e.currentTarget).get("question");
-            setBusy(true);
-            try {
-              setOutput(
-                (await post<{ answer: string }>("ask", { id, question }))
-                  .answer,
-              );
-            } catch (err) {
-              setOutput(String(err));
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          <input
-            aria-label="Question"
-            name="question"
-            placeholder="Which files are central?"
-            required
-            maxLength={500}
-          />
-          <p>
-            Shares paths, import links and your question with OpenRouter.
-            Charges may apply.
-          </p>
-          <button disabled={busy}>
-            {busy ? "Thinking…" : "Ask OpenRouter"}
-          </button>
-          <p role="status">{output}</p>
-        </form>
-      ) : (
-        <p>
-          {id
-            ? "Set OPENROUTER_KEY and restart to enable questions."
-            : "Analyze a public repository to ask questions about its imports."}
-        </p>
-      )}
-    </>
-  );
-}
-
 function Explorer(session: Session) {
   const { graph } = session;
   const [active, select] = useState(graph.files[0]),
@@ -85,9 +34,8 @@ function Explorer(session: Session) {
           {graph.omitted > 0 && " · " + graph.omitted + " skipped"}
         </span>
       </div>
-      {session.id && (
-        <CodeSearch {...session} active={active} select={select} />
-      )}
+
+      <CodeSearch {...session} active={active} select={select} />
       <main>
         <aside>
           <div className="switch">
@@ -190,8 +138,6 @@ function Explorer(session: Session) {
               {f}
             </button>
           ))}
-          <hr />
-          <Assistant {...session} />
         </aside>
       </main>
     </>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { graphFact, type Fact } from "./questions";
 import { post } from "./api";
 import { permalink, type Results } from "./evidence";
 import type { Graph } from "./graph";
@@ -15,19 +16,52 @@ type Preview = { question: string; file: string; results: Results };
 export function CodeSearch({ graph, id, ai, active, select }: Props) {
   const [question, setQuestion] = useState("");
   const [preview, setPreview] = useState<Preview>();
+  const [fact, setFact] = useState<Fact>();
+  const [last, setLast] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  async function run(file: string, explain: boolean) {
+  async function run(file: string, explain: boolean, query = question) {
+    if (!query.trim() || busy) return;
+    setQuestion(query);
+    setFact(undefined);
+    setPreview(undefined);
+    setError("");
+    if (explain) {
+      const local = graphFact(graph, query, file);
+      if (local) {
+        setFact(local);
+        if (local.files.length === 1) select(local.files[0]);
+        setLast((query + " " + local.text).slice(0, 750));
+        return;
+      }
+      if (!id || !ai) {
+        setError(
+          id
+            ? "Set OPENROUTER_KEY and restart for code explanations. Local search still works."
+            : "Analyze a public repository for source questions. The demo supports import counts and cycles.",
+        );
+        return;
+      }
+    }
+
     setBusy(true);
     setError("");
     try {
       const results = await post<Results>("search", {
         id,
         file,
-        question,
+        question: query,
+        previous: explain && !preview ? last : "",
         explain,
       });
-      setPreview({ question, file, results });
+      setPreview({ question: query, file, results });
+      if (results.claims?.length)
+        setLast(
+          (query + " " + results.claims.map((c) => c.text).join(" ")).slice(
+            0,
+            750,
+          ),
+        );
     } catch (err) {
       setError(String(err));
     } finally {
@@ -40,42 +74,88 @@ export function CodeSearch({ graph, id, ai, active, select }: Props) {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          run(active, false);
+          run(active, true);
         }}
       >
         <input
           aria-label="Search source"
           disabled={busy}
-          placeholder="Search code locally · How are imports resolved?"
+          placeholder="Ask about this codebase…"
           maxLength={500}
           value={question}
           onChange={(e) => {
             setQuestion(e.target.value);
+            setFact(undefined);
             setPreview(undefined);
             setError("");
           }}
         />
-        <button disabled={busy || !question.trim()}>Search code</button>
-        {preview && (
+        <button className="primary" disabled={busy || !question.trim()}>
+          Ask
+        </button>
+        {id && (
+          <button
+            type="button"
+            disabled={busy || !question.trim()}
+            onClick={() => run(active, false)}
+          >
+            Search code
+          </button>
+        )}
+        {(preview || fact || last) && (
           <button
             type="button"
             disabled={busy}
             onClick={() => {
+              setFact(undefined);
               setPreview(undefined);
+              setQuestion("");
+              setLast("");
               setError("");
             }}
           >
-            Close
+            Clear
           </button>
         )}
       </form>
+      <div className="prompts">
+        {[
+          "Most imported file?",
+          "Any cycles?",
+          ...(id ? ["How does this project work?"] : []),
+        ].map((q) => (
+          <button key={q} disabled={busy} onClick={() => run(active, true, q)}>
+            {q}
+          </button>
+        ))}
+      </div>
+      {ai && (
+        <small>
+          Graph facts and Search code run locally. Other questions send graph
+          data, the previous exchange and up to 12 excerpts to OpenRouter.
+          Charges may apply.
+        </small>
+      )}
+      {fact && (
+        <div className="claims" role="status">
+          <p>
+            <strong>{fact.text}</strong>
+          </p>
+          {fact.files.map((f) => (
+            <button key={f} type="button" onClick={() => select(f)}>
+              {f}
+            </button>
+          ))}
+          {graph.omitted > 0 && <p>{graph.omitted} eligible files skipped.</p>}
+        </div>
+      )}
       {busy && <p role="status">Searching…</p>}
       {error && <p role="alert">{error}</p>}
       {preview && (
         <div>
           {claims ? (
             <div className="claims">
-              <h3>AI explanation · Check the cited lines</h3>
+              <h3>Answer · Check the cited lines</h3>
               {!claims.length && (
                 <p>These excerpts don’t contain enough evidence to answer.</p>
               )}
@@ -126,7 +206,10 @@ export function CodeSearch({ graph, id, ai, active, select }: Props) {
           )}
           <div className="sources">
             {matches.map((source, i) => (
-              <details key={source.path + ":" + source.start} open={i === 0}>
+              <details
+                key={source.path + ":" + source.start}
+                open={!claims && i === 0}
+              >
                 <summary>
                   [{i + 1}] {source.path} · L{source.start}–{source.end}
                 </summary>

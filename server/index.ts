@@ -39,7 +39,7 @@ app.post("/api/map", async (req, res) => {
 });
 app.post("/api/search", async (req, res) => {
   const snapshot = graphs.get(req.body?.id);
-  const { question, file } = req.body ?? {};
+  const { question, file, previous } = req.body ?? {};
   if (
     !snapshot ||
     !snapshot.graph.files.includes(file) ||
@@ -50,11 +50,23 @@ app.post("/api/search", async (req, res) => {
     return res
       .status(400)
       .json({ error: "Reload the repository and enter a question." });
-  const matches = shortlist(snapshot.parts, question, file);
+  const prior = typeof previous === "string" ? previous.slice(0, 750) : "";
+  const matches = shortlist(
+    snapshot.parts,
+    question +
+      (/\b(it|that|this|they|those)\b/i.test(question) ? " " + prior : ""),
+    file,
+  );
   if (req.body.explain !== true || !matches.length)
     return res.json({ matches });
   try {
-    return res.json(await explain(matches, question));
+    return res.json(
+      await explain(matches, question, {
+        graph: snapshot.graph,
+        file,
+        previous: prior,
+      }),
+    );
   } catch {
     return res.status(502).json({
       error:

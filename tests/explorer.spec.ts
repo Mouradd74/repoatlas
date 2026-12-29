@@ -68,6 +68,7 @@ test("source sharing needs a separate click and citations open pinned lines", as
   });
   await page.goto("http://127.0.0.1:4173");
   await page.getByRole("button", { name: /Analyze/ }).click();
+  await expect(page.getByText("test/app")).toBeVisible();
   await page.getByLabel("Search source").fill("resolver");
   await page.getByRole("button", { name: "Search code" }).click();
   await expect(page.locator("code")).toHaveText(matches[0].text);
@@ -80,4 +81,13 @@ test("source sharing needs a separate click and citations open pinned lines", as
   expect(requests).toEqual([false, true]);
   await page.getByLabel("Search source").fill("a different question");
   await expect(page.locator(".claims")).toHaveCount(0);
+});
+test("Enter answers the ranking question without a provider request", async ({
+  page,
+}) => {
+  await page.goto("http://127.0.0.1:4173");
+  const input = page.getByLabel("Search source");
+  await input.fill("what is the most imported file");
+  await input.press("Enter");
+  await expect(page.locator(".claims")).toContainText("direct");
 });

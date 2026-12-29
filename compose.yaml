@@ -29,6 +29,11 @@ services:
         condition: service_healthy
   api:
     <<: *runtime
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json, urllib.request as u; assert json.load(u.urlopen('http://127.0.0.1:4173/api/health',timeout=3))['redis'] == 'ok'"]
+      interval: 3s
+      timeout: 5s
+      retries: 15
     ports:
       - "127.0.0.1:4173:4173"
     environment:

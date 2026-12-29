@@ -46,8 +46,8 @@ jobs:
           persist-credentials: false
       - name: Start the single-host stack
         run: |
-          docker compose up --build -d
-          curl --retry 20 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:4173/api/health | grep '"redis":"ok"'
+          docker compose up --build --wait --wait-timeout 90
+          curl -fsS http://127.0.0.1:4173/api/health | grep '"redis":"ok"'
           docker compose exec -T worker celery -A backend.queue:celery inspect ping --timeout 8
       - if: failure()
         run: docker compose logs --tail 60

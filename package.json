@@ -5,7 +5,8 @@
   "scripts": {
     "test": "node --import tsx --test tests/*.test.ts",
     "check": "tsc && prettier --check src server tests",
-    "start": "node --env-file-if-exists=.env --import tsx server/index.ts"
+    "start": "node --env-file-if-exists=.env --import tsx server/index.ts",
+    "build": "vite build"
   },
   "keywords": [],
   "author": "",

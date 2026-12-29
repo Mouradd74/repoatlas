@@ -1,0 +1,46 @@
+import type { Graph } from "./graph";
+const files = [
+  "src/app.ts",
+  "api/routes.ts",
+  "api/session.ts",
+  "api/orders.ts",
+  "api/search.ts",
+  "core/auth.ts",
+  "core/cart.ts",
+  "core/catalog.ts",
+  "core/pricing.ts",
+  "data/db.ts",
+  "data/cache.ts",
+  "data/schema.ts",
+  "lib/logger.ts",
+  "lib/config.ts",
+  "lib/format.ts",
+  "lib/clock.ts",
+];
+const dependencies = [
+  [1, 12, 13],
+  [2, 3, 4],
+  [5, 12],
+  [5, 6, 8],
+  [7, 10],
+  [9, 13],
+  [7, 8, 9],
+  [9, 10],
+  [14, 15],
+  [11, 12, 13],
+  [13, 15],
+  [],
+  [15],
+  [],
+  [],
+  [],
+];
+export const sample: Graph = {
+  name: "demo / storefront",
+  sha: "",
+  omitted: 0,
+  files,
+  edges: dependencies.flatMap((targets, i) =>
+    targets.map((j, k) => ({ from: files[i], to: files[j], line: k + 1 })),
+  ),
+};

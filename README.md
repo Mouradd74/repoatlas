@@ -20,6 +20,10 @@ npm start
 
 Open [the explorer](http://127.0.0.1:4173). Select **data/db.ts** in the sample storefront. Three modules import it directly, but the reverse traversal reaches eight files. Select **api/orders.ts** to investigate one path. Drag the background to rotate the view.
 
+Switch to **Insights** to see the five most imported files and inspect groups of mutually reachable modules. The counts exclude self-imports, while a file importing itself still appears as a cycle. These metrics describe the scanned files only.
+
+Choose **Folders** to cluster by top-level directory, or **Imports** to pull linked modules together. Mint lines lead to dependencies of the selected file. Orange lines lead to its importers. The file list remains available when a label would overlap another node.
+
 Press **Analyze** to scan RepoAtlas itself. Choose **server/github.ts** and follow the line link beside **server/analyze.ts**. The link stays on the scanned revision even if the default branch changes.
 
 ## How it works
@@ -36,8 +40,8 @@ flowchart LR
 
 - [Snapshot loader](server/github.ts) resolves a commit before fetching files with six workers. It reads public source as text and never executes repository code.
 - [Parser](server/analyze.ts) walks syntax trees to distinguish literal imports from comments and strings. Repeated edges keep the first line.
-- [Impact traversal](src/graph.ts) follows reverse edges with a visited set so cycles terminate. A static dependency marks a candidate for testing. It cannot prove a runtime failure.
-- [Renderer](src/MapView.tsx) projects Three.js vectors into SVG. The layout is deterministic. Lines encode dependencies and physical distance has no semantic meaning.
+- [Impact traversal](src/metrics.ts) follows reverse edges with a visited set so cycles terminate. A static dependency marks a candidate for testing. It cannot prove a runtime failure.
+- [Renderer](src/MapView.tsx) projects Three.js vectors into SVG. The [layout](src/layout.ts) balances repulsion against import links or folder anchors in two dimensions, then adds depth for rotation. Distance is a visual aid. Only edges establish dependencies.
 
 ## Optional AI
 

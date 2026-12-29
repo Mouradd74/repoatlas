@@ -1,0 +1,11 @@
+fastapi>=0.135,<1
+uvicorn>=0.42,<1
+SQLAlchemy>=2.0,<2.1
+alembic>=1.16,<2
+sqlite-vec>=0.1.6,<0.2
+redis>=6,<8
+celery[redis]>=5.5,<6
+httpx>=0.28,<1
+python-dotenv>=1,<2
+pytest>=8,<10
+ruff>=0.12,<1

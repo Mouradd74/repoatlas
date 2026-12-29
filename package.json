@@ -1,0 +1,32 @@
+{
+  "name": "repoatlas",
+  "version": "1.0.0",
+  "description": "Explore how files in a TypeScript or JavaScript repository depend on one another.",
+  "scripts": {
+    "test": "node --import tsx --test tests/*.test.ts",
+    "check": "tsc && prettier --check src server tests"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0",
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.18",
+    "vite": "^8.4.6"
+  }
+}

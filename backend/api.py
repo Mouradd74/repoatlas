@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 from redis import RedisError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import answers
+from . import answers, budget, policy
 from .queue import cache, enforce, submit
 from .store import ROOT, connection, search
 
@@ -159,15 +159,27 @@ def find(body: Query, request: Request):
     if re.search(r"\b(it|this|that|they|those)\b", query, re.IGNORECASE):
         query += " " + body.previous
     parts = search(body.id, query, body.file)
-    local = {"matches": answers.public(parts)}
+    local = {"matches": answers.public(parts), "source": "local"}
     if not body.explain or not parts:
         return local
+    if any(
+        policy.unsafe(v) for v in (body.question, body.previous, body.file)
+    ) or not any(policy.eligible(p) for p in parts):
+        return {
+            **local,
+            "notice": "Safety check blocked AI processing. Showing local results.",
+        }
     if online and os.getenv("OPENROUTER_KEY"):
         limit(request, "ai", 15, 3600)
         try:
             return answers.explain(
                 body.id, parts, graph, body.question, body.file, body.previous
             )
+        except budget.Exhausted:
+            return {
+                **local,
+                "notice": "Daily AI budget reached. Showing local results.",
+            }
         except (
             KeyError,
             TypeError,

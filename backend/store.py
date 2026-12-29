@@ -111,3 +111,4 @@ def cleanup():
             (now - 86400,),
         )
         db.execute("DELETE FROM jobs WHERE updated<?", (now - 86400,))
+        db.execute("DELETE FROM embedding_cache WHERE touched<?", (now - 86400 * 7,))

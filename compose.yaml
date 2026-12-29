@@ -41,6 +41,10 @@ services:
       OPENROUTER_KEY: ${OPENROUTER_KEY:-}
       OPENROUTER_MODEL: ${OPENROUTER_MODEL:-openai/gpt-4o-mini}
       OPENROUTER_EMBEDDING_MODEL: ${OPENROUTER_EMBEDDING_MODEL:-openai/text-embedding-3-small}
+      OPENROUTER_COMPLEX_MODEL: ${OPENROUTER_COMPLEX_MODEL:-openai/gpt-4.1-mini}
+      ATLAS_DAILY_USD: ${ATLAS_DAILY_USD:-1}
+      ATLAS_CHAT_USD: ${ATLAS_CHAT_USD:-0.05}
+      ATLAS_EMBED_USD: ${ATLAS_EMBED_USD:-0.01}
     depends_on: *dependencies
 volumes:
   database:

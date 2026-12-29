@@ -1,3 +1,4 @@
+import { Icon } from "./Workspace";
 import { useState } from "react";
 import { graphFact, type Fact } from "./questions";
 import { post } from "./api";
@@ -71,6 +72,10 @@ export function CodeSearch({ graph, id, ai, active, select }: Props) {
   const { matches = [], claims } = preview?.results ?? {};
   return (
     <section className="research" aria-label="Code search">
+      <div className="railtitle">
+        <Icon name="Spark" />
+        Ask RepoAtlas <span>{!id ? "Demo" : ai ? "AI enabled" : "Local"}</span>
+      </div>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -78,11 +83,20 @@ export function CodeSearch({ graph, id, ai, active, select }: Props) {
         }}
       >
         <input
+          onFocus={(e) => {
+            if (fact || preview) e.target.select();
+          }}
           aria-label="Search source"
           disabled={busy}
           placeholder="Ask about this codebase…"
           maxLength={500}
           value={question}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              run(active, true);
+            }
+          }}
           onChange={(e) => {
             setQuestion(e.target.value);
             setFact(undefined);
@@ -118,21 +132,27 @@ export function CodeSearch({ graph, id, ai, active, select }: Props) {
           </button>
         )}
       </form>
-      <div className="prompts">
-        {[
-          "Most imported file?",
-          "Any cycles?",
-          ...(graph.resources?.some((r) => r.kind === "ML")
-            ? ["Where is ML implemented?"]
-            : []),
-          ...(id ? ["How does this project work?"] : []),
-        ].map((q) => (
-          <button key={q} disabled={busy} onClick={() => run(active, true, q)}>
-            {q}
-          </button>
-        ))}
-      </div>
-      {ai && (
+      {!preview && !fact && !busy && (
+        <div className="prompts">
+          {[
+            "Most imported file?",
+            "Any cycles?",
+            ...(graph.resources?.some((r) => r.kind === "ML")
+              ? ["Where is ML implemented?"]
+              : []),
+            ...(id ? ["How does this project work?"] : []),
+          ].map((q) => (
+            <button
+              key={q}
+              disabled={busy}
+              onClick={() => run(active, true, q)}
+            >
+              {q}
+            </button>
+          ))}
+        </div>
+      )}
+      {ai && !preview && !fact && (
         <small>
           Graph facts and Search code run locally. Other questions send graph
           data, the previous exchange and up to 12 excerpts to OpenRouter.

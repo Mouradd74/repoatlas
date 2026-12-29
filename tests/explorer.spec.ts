@@ -206,3 +206,19 @@ test("queued jobs progress to an indexed workspace", async ({ page }) => {
   await expect(page.getByText("Indexing…")).toBeVisible();
   await expect(page.getByText("sample/async")).toBeVisible();
 });
+test("file finder and focus mode keep the chosen module visible", async ({
+  page,
+}) => {
+  await page.goto("http://127.0.0.1:4173");
+  await expect(page.locator(".jump")).toBeVisible();
+  await page.keyboard.press("Control+k");
+  await page.getByLabel("Find a file").fill("data/db.ts");
+  await page.getByLabel("Find a file").press("Enter");
+  await expect(page.locator(".inspector strong")).toHaveText("data/db.ts");
+  await page.getByRole("button", { name: "Direct links only" }).click();
+  await expect(page.locator(".canvas svg > g")).toHaveCount(7);
+  await page.getByRole("button", { name: "Focus diagram" }).click();
+  await expect(page.locator(".rail")).toBeHidden();
+  await page.getByRole("button", { name: "Focus diagram" }).click();
+  await expect(page.locator(".rail")).toBeVisible();
+});

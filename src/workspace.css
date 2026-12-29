@@ -541,3 +541,33 @@ dialog form {
     right: 12px;
   }
 }
+.filecard text {
+  font:
+    600 14px ui-monospace,
+    monospace;
+  stroke: none;
+}
+.filecard text:first-of-type {
+  font:
+    13px ui-monospace,
+    monospace;
+}
+.filecard:hover rect {
+  stroke: #a4f6e1;
+  stroke-width: 2;
+}
+.rail:has(.claims, .sources) {
+  grid-template-rows: minmax(0, 60%) minmax(0, 40%);
+}
+.research .claims {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+}
+.research .claims strong {
+  font-weight: 500;
+}
+@media (max-width: 950px) {
+  .rail:has(.claims, .sources) {
+    grid-template-rows: auto auto;
+  }
+}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 const paths = {
   Map: "M6 6L17 10M6 6L8 18M17 10L8 18 M3 6a3 3 0 1 0 6 0a3 3 0 1 0-6 0M14 10a3 3 0 1 0 6 0a3 3 0 1 0-6 0M5 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0",
@@ -44,7 +44,7 @@ export function Jump({
     ref.current?.showModal();
     ref.current?.querySelector("input")?.focus();
   }
-  useEffect(() => {
+  useLayoutEffect(() => {
     function onKey(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();

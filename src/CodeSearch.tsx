@@ -83,6 +83,9 @@ export function CodeSearch({ graph, id, ai, active, select }: Props) {
         }}
       >
         <input
+          onFocus={(e) => {
+            if (fact || preview) e.target.select();
+          }}
           aria-label="Search source"
           disabled={busy}
           placeholder="Ask about this codebase…"
@@ -129,21 +132,27 @@ export function CodeSearch({ graph, id, ai, active, select }: Props) {
           </button>
         )}
       </form>
-      <div className="prompts">
-        {[
-          "Most imported file?",
-          "Any cycles?",
-          ...(graph.resources?.some((r) => r.kind === "ML")
-            ? ["Where is ML implemented?"]
-            : []),
-          ...(id ? ["How does this project work?"] : []),
-        ].map((q) => (
-          <button key={q} disabled={busy} onClick={() => run(active, true, q)}>
-            {q}
-          </button>
-        ))}
-      </div>
-      {ai && (
+      {!preview && !fact && !busy && (
+        <div className="prompts">
+          {[
+            "Most imported file?",
+            "Any cycles?",
+            ...(graph.resources?.some((r) => r.kind === "ML")
+              ? ["Where is ML implemented?"]
+              : []),
+            ...(id ? ["How does this project work?"] : []),
+          ].map((q) => (
+            <button
+              key={q}
+              disabled={busy}
+              onClick={() => run(active, true, q)}
+            >
+              {q}
+            </button>
+          ))}
+        </div>
+      )}
+      {ai && !preview && !fact && (
         <small>
           Graph facts and Search code run locally. Other questions send graph
           data, the previous exchange and up to 12 excerpts to OpenRouter.

@@ -41,17 +41,31 @@ export function MapView({
     return () => cancelAnimationFrame(frame);
   }, [target]);
   const dirs = [...new Set(graph.files.map(folder))];
+  const cards = graph.files.length <= 7;
   const points = graph.files.map((file, i) => {
     const v = positions[i].clone().applyAxisAngle(new Vector3(0, 1, 0), angle);
     const depth = 800 / (800 - v.z);
     return {
       file,
-      x: 380 + v.x * depth * zoom,
+      x: 380 + v.x * depth * zoom * (cards ? 0.74 : 1),
       y: 265 + v.y * depth * zoom,
       color: colors[dirs.indexOf(folder(file)) % colors.length],
       depth,
     };
   });
+  const cardLayout =
+    cards &&
+    points.every((node, i) =>
+      points
+        .slice(i + 1)
+        .every(
+          (other) =>
+            Math.abs(node.x - other.x) > 206 || Math.abs(node.y - other.y) > 72,
+        ),
+    ) &&
+    points.every(
+      (node) => node.x > 110 && node.x < 650 && node.y > 36 && node.y < 494,
+    );
   const find = (s: string) => points[graph.files.indexOf(s)];
   const neighbors = new Set(
     graph.edges.flatMap((e) =>
@@ -138,24 +152,58 @@ export function MapView({
               style={{ cursor: "pointer" }}
             >
               <title>{file}</title>
-              <circle
-                r={focus ? 22 : 15}
-                fill={color}
-                fillOpacity=".12"
-                stroke={focus ? color : "none"}
-              />
-              <circle r={(focus ? 10 : 6) * depth} fill={color} />
-              {labels.has(file) && (
-                <text
-                  textAnchor="middle"
-                  y={labels.get(file)}
-                  fill={focus ? "white" : "#d8e3ed"}
-                >
-                  {file
-                    .split("/")
-                    .pop()!
-                    .replace(/^(.{10}).{3,}(.{10})$/, "$1…$2")}
-                </text>
+              {cardLayout ? (
+                <g className="filecard">
+                  <rect
+                    x="-101"
+                    width="202"
+                    y="-33"
+                    height="66"
+                    rx="12"
+                    fill={focus ? "#163330" : "#152031"}
+                    stroke={focus ? "#77ebcd" : "#394d6a"}
+                    strokeWidth={focus ? 2 : 1.4}
+                  />
+                  <circle
+                    cx="-85"
+                    cy="-12"
+                    r="4"
+                    fill={focus ? "#77ebcd" : "#9fafff"}
+                  />
+                  <text x="-77" y="-7" fill={focus ? "#8ce5ce" : "#a2b2cd"}>
+                    {file.includes("/")
+                      ? file.slice(0, file.lastIndexOf("/")).slice(-19)
+                      : "root"}
+                  </text>
+                  <text x="-88" y="17" fill="#f1f4fc">
+                    {file
+                      .split("/")
+                      .pop()!
+                      .replace(/^(.{10}).{2,}(.{8})$/, "$1…$2")}
+                  </text>
+                </g>
+              ) : (
+                <>
+                  <circle
+                    r={focus ? 22 : 15}
+                    fill={color}
+                    fillOpacity=".12"
+                    stroke={focus ? color : "none"}
+                  />
+                  <circle r={(focus ? 10 : 6) * depth} fill={color} />
+                  {labels.has(file) && (
+                    <text
+                      textAnchor="middle"
+                      y={labels.get(file)}
+                      fill={focus ? "white" : "#d8e3ed"}
+                    >
+                      {file
+                        .split("/")
+                        .pop()!
+                        .replace(/^(.{10}).{3,}(.{10})$/, "$1…$2")}
+                    </text>
+                  )}
+                </>
               )}
             </g>
           );

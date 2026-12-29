@@ -62,8 +62,8 @@ function Explorer(session: Session) {
     const edges = graph.edges.filter(
       (e) => e.from === active || e.to === active,
     );
-    if (!edges.length) return frame;
-    const linked = new Set(edges.flatMap((e) => [e.to, e.from]));
+
+    const linked = new Set([active, ...edges.flatMap((e) => [e.to, e.from])]);
     return { ...frame, files: frame.files.filter((f) => linked.has(f)), edges };
   }, [active, frame, scope, filter, graph, diagram]);
   const imports = graph.edges.filter((e) => e.from === active);

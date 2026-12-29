@@ -60,6 +60,8 @@ test("source sharing needs a separate click and citations open pinned lines", as
     return route.fulfill({
       json: {
         matches,
+        source: explain ? "cache" : "local",
+        model: explain ? "test/model" : undefined,
         claims: explain
           ? [{ text: "A resolver.", references: [1] }]
           : undefined,
@@ -78,6 +80,7 @@ test("source sharing needs a separate click and citations open pinned lines", as
     "href",
     "https://github.com/test/app/blob/abc/src/a.ts#L2-L4",
   );
+  await expect(page.locator(".origin")).toContainText("Cached AI · test/model");
   expect(requests).toEqual([false, true]);
   await page.getByLabel("Search source").fill("a different question");
   await expect(page.locator(".claims")).toHaveCount(0);

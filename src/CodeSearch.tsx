@@ -154,14 +154,15 @@ export function CodeSearch({ graph, id, ai, active, select }: Props) {
       )}
       {ai && !preview && !fact && (
         <small>
-          Graph facts and Search code run locally. Other questions send graph
-          data, the previous exchange and up to 12 excerpts to OpenRouter.
-          Charges may apply.
+          Graph facts and Search code run locally. Other questions may send your
+          question, selected path, prior exchange, up to 12 candidates and 4
+          retrieved excerpts to OpenRouter. Charges may apply.
         </small>
       )}
       {fact && (
         <div className="claims" role="status">
           <p>
+            <small className="origin">Local · Repository graph</small>
             <strong>{fact.text}</strong>
           </p>
           {fact.files.map((f) => (
@@ -181,6 +182,21 @@ export function CodeSearch({ graph, id, ai, active, select }: Props) {
       {error && <p role="alert">{error}</p>}
       {preview && (
         <div>
+          <small className="origin">
+            {[
+              preview.results.source === "cache"
+                ? "Cached AI"
+                : claims
+                  ? "AI"
+                  : "Local search",
+              preview.results.intent,
+              preview.results.model,
+              preview.results.fallback ? "fallback" : null,
+              preview.results.retrieval,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </small>
           {preview.results.notice && (
             <p role="status">{preview.results.notice}</p>
           )}
@@ -217,9 +233,9 @@ export function CodeSearch({ graph, id, ai, active, select }: Props) {
               {ai && matches.length > 0 ? (
                 <div className="consent">
                   <p>
-                    Send your question and all {matches.length} excerpts below
-                    to OpenRouter for semantic ranking and explanation. Charges
-                    may apply.
+                    Send your question, selected path and up to {matches.length}{" "}
+                    candidates to OpenRouter. Chat may use four excerpts from
+                    anywhere in this scan’s vector index. Charges may apply.
                   </p>
                   <button
                     type="button"

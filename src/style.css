@@ -492,3 +492,56 @@ footer {
     padding: 7px;
   }
 }
+.coverage {
+  margin: 0 0 14px;
+  border-left: 2px solid #639bba;
+  padding: 7px 14px;
+  color: #b4cbe1;
+  background: #0e1826;
+  font-size: 13px;
+}
+.coverage summary,
+.tree summary {
+  cursor: pointer;
+}
+.coverage div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+}
+.coverage b {
+  color: #79efd0;
+}
+.coverage ul {
+  max-height: 175px;
+  overflow: auto;
+  padding-left: 18px;
+}
+.coverage li {
+  overflow-wrap: anywhere;
+}
+.tree summary {
+  color: #bed4ec;
+  font: 13px/2.15 monospace;
+}
+.tree small,
+.unindexed {
+  color: #8ba4bf;
+}
+.tree details {
+  padding-left: 10px;
+  border-left: 1px solid #203247;
+}
+.tree details[open] > summary {
+  color: #79efd0;
+}
+.tree button,
+.unindexed {
+  display: block;
+  font: 12px/1.45 monospace;
+  padding: 5px 7px;
+}
+.tree button[aria-pressed="true"] {
+  box-shadow: inset 2px 0 #79efd0;
+}

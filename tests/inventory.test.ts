@@ -60,3 +60,20 @@ test("resolves root TypeScript paths without parsing documentation as source", (
     { from: "src/main.ts", to: "src/lib/index.ts", line: 1 },
   ]);
 });
+import { graphFact } from "../src/questions";
+import { sample } from "../src/sample";
+test("ML evidence comes from the AST, not a frontend component name", async () => {
+  const graph = {
+    ...sample,
+    files: ["MLPanel.tsx", "ml/models/net.py"],
+    edges: [],
+  };
+  const ask = "Does this repo use machine learning?";
+  assert.equal(graphFact(graph, ask, "MLPanel.tsx"), undefined);
+  const { resources } = await pythonIndex(
+    new Map([["ml/models/net.py", "from torch import nn"]]),
+  );
+  const result = graphFact({ ...graph, resources }, ask, "MLPanel.tsx");
+  assert.match(result!.text, /PyTorch/);
+  assert.deepEqual(result!.files, ["ml/models/net.py"]);
+});

@@ -9,6 +9,56 @@ export function graphFact(
   active: string,
 ): Fact | undefined {
   const q = question.toLowerCase().trim();
+  if (
+    /\b(ml|machine learning)\b/.test(q) &&
+    /^(ml\??$|machine learning\??$|where |does |is there |show |do we |which files |what (ml|machine learning) (libraries|models|files))/.test(
+      q,
+    )
+  ) {
+    const evidence = graph.resources?.filter((r) => r.kind === "ML") ?? [];
+    if (evidence.length) {
+      const files = [...new Set(evidence.map((r) => r.file))];
+      const libraries = [
+        ...new Set(
+          evidence.map((r) =>
+            r.label === "torch"
+              ? "PyTorch"
+              : r.label === "sklearn"
+                ? "scikit-learn"
+                : r.label,
+          ),
+        ),
+      ];
+      const models = files.filter((f) => /(^|\/)models?\//i.test(f));
+      const endpoints =
+        graph.resources?.filter(
+          (r) => r.kind === "Route" && files.includes(r.file),
+        ) ?? [];
+      const text = [
+        "Detected " +
+          libraries.join(" and ") +
+          " imports in " +
+          files.length +
+          " Python " +
+          (files.length === 1 ? "file." : "files."),
+        models.length ? "Model modules include " + models.join(", ") + "." : "",
+        endpoints.length
+          ? "API routes in " +
+            endpoints[0].file +
+            " include " +
+            endpoints
+              .filter((e) => e.file === endpoints[0].file)
+              .slice(0, 4)
+              .map((e) => e.label)
+              .join(", ") +
+            "."
+          : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+      return { text, files };
+    }
+  }
   const { ranked, cycles } = metrics(graph);
   if (
     /\b(most (?:frequently |often )?imported|highest fan[ -]?in|most importers|imported (?:the )?most|most depended (?:on|upon))\b/.test(

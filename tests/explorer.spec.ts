@@ -91,3 +91,59 @@ test("Enter answers the ranking question without a provider request", async ({
   await input.press("Enter");
   await expect(page.locator(".claims")).toContainText("direct");
 });
+test("hierarchy and infrastructure share file selection", async ({ page }) => {
+  await page.goto("http://127.0.0.1:4173");
+  await page.getByRole("button", { name: "Hierarchy" }).click();
+  await page
+    .locator(".architecture")
+    .getByRole("button", { name: "data/db.ts" })
+    .click();
+  await page.getByRole("button", { name: "Infrastructure" }).click();
+  await expect(
+    page.locator(".infra").getByRole("button", { name: "data/db.ts" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("GET /orders")).toBeVisible();
+});
+test("Ask sends one question with follow-up context without previewing first", async ({
+  page,
+}) => {
+  const graph = {
+    files: ["src/a.ts"],
+    name: "test/app",
+    sha: "abc",
+    edges: [],
+    omitted: 0,
+  };
+  await page.route("**/api/map", (route) =>
+    route.fulfill({ json: { graph, id: "demo-session", ai: true } }),
+  );
+  const history: string[] = [];
+  await page.route("**/api/search", (route) => {
+    const { previous, explain } = route.request().postDataJSON();
+    expect(explain).toBe(true);
+    history.push(previous);
+    return route.fulfill({
+      json: {
+        matches: [
+          {
+            path: "src/a.ts",
+            start: 1,
+            end: 2,
+            text: "export const ready=true",
+          },
+        ],
+        claims: [{ text: "It sets ready.", references: [1] }],
+      },
+    });
+  });
+  await page.goto("http://127.0.0.1:4173");
+  await page.getByRole("button", { name: /Analyze/ }).click();
+  await expect(page.getByText("test/app")).toBeVisible();
+  for (const question of ["What does this code do?", "Why does it do that?"]) {
+    const input = page.getByLabel("Search source");
+    await input.fill(question);
+    await input.press("Enter");
+    await expect(page.locator(".claims")).toContainText("It sets ready.");
+  }
+  expect(history).toEqual(["", "What does this code do? It sets ready."]);
+});

@@ -65,6 +65,24 @@ export function graphFact(
         " import links in this scan.",
       files: [],
     };
+  if (
+    graph.resources &&
+    /^(?:which|what|list|show).*(?:routes|endpoints|external services|external hosts)\??$/.test(
+      q,
+    )
+  ) {
+    const routes = /routes|endpoints/.test(q);
+    const refs = graph.resources.filter((r) =>
+      routes ? r.kind === "Route" : r.kind === "HTTP" || r.kind === "Host",
+    );
+    return {
+      text: refs.length
+        ? (routes ? "Detected routes — " : "HTTP host references — ") +
+          [...new Set(refs.map((r) => r.label))].join(", ")
+        : "No matching references detected in the scanned source.",
+      files: [...new Set(refs.map((r) => r.file))],
+    };
+  }
   const incoming =
     /^(who|what|which files?|what files?) (?:directly )?imports? |^what depends on |^how many files import /.test(
       q,

@@ -1,3 +1,4 @@
+import type { Resource } from "../src/graph";
 import { analyze } from "./analyze";
 import { chunks } from "./search";
 export function repository(input: string) {
@@ -59,6 +60,7 @@ export async function load(name: string) {
   }
   await Promise.all(Array.from({ length: 6 }, worker));
   if (!sources.size) throw Error("No supported files");
+  const resources: Resource[] = [];
   const files = [...sources.keys()].sort();
   return {
     parts: chunks(sources),
@@ -66,7 +68,10 @@ export async function load(name: string) {
       name,
       sha,
       files,
-      edges: analyze(sources).sort((a, b) => a.from.localeCompare(b.from)),
+      resources,
+      edges: analyze(sources, resources).sort((a, b) =>
+        a.from.localeCompare(b.from),
+      ),
       omitted: entries.length - files.length,
     },
   };

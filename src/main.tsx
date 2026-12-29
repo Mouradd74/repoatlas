@@ -1,3 +1,4 @@
+import { Hierarchy, Infrastructure } from "./Architecture";
 import { post } from "./api";
 import { CodeSearch } from "./CodeSearch";
 import { useMemo, useState } from "react";
@@ -12,6 +13,13 @@ type Session = { graph: Graph; id: string; ai: boolean };
 const demo = { graph: sample, id: "", ai: false };
 function Explorer(session: Session) {
   const { graph } = session;
+  const [diagram, setDiagram] = useState("Map");
+  const Diagram =
+    diagram === "Map"
+      ? MapView
+      : diagram === "Hierarchy"
+        ? Hierarchy
+        : Infrastructure;
   const [active, select] = useState(graph.files[0]),
     [filter, search] = useState("");
   const { modules, ranked, cycles } = useMemo(() => metrics(graph), [graph]);
@@ -36,6 +44,17 @@ function Explorer(session: Session) {
       </div>
 
       <CodeSearch {...session} active={active} select={select} />
+      <div className="switch diagrams">
+        {["Map", "Hierarchy", "Infrastructure"].map((name) => (
+          <button
+            key={name}
+            aria-pressed={name === diagram}
+            onClick={() => setDiagram(name)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
       <main>
         <aside>
           <div className="switch">
@@ -110,7 +129,7 @@ function Explorer(session: Session) {
             </>
           )}
         </aside>
-        <MapView graph={graph} active={active} select={select} />
+        <Diagram graph={graph} active={active} select={select} />
         <aside>
           <h3>Selected file</h3>
           <strong>{active}</strong>

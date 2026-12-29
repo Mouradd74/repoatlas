@@ -1,6 +1,7 @@
 import ts from "typescript";
 import { posix as path } from "node:path";
-import type { Edge } from "../src/graph";
+import { resource } from "./resources";
+import type { Edge, Resource } from "../src/graph";
 
 const extensions = [
   ".ts",
@@ -23,13 +24,20 @@ function resolve(files: Set<string>, file: string, spec: string) {
   ].find((f) => files.has(f));
 }
 
-export function analyze(sources: Map<string, string>): Edge[] {
+export function analyze(
+  sources: Map<string, string>,
+  resources?: Resource[],
+): Edge[] {
   const files = new Set(sources.keys());
   const edges: Edge[] = [];
   for (const [from, text] of sources) {
     const ast = ts.createSourceFile(from, text, ts.ScriptTarget.Latest);
     const seen = new Set<string>();
     function visit(node: ts.Node) {
+      if (resources) {
+        const found = resource(node, ast);
+        if (found) resources.push(found);
+      }
       let spec: ts.Node | undefined;
       if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node))
         spec = node.moduleSpecifier;

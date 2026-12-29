@@ -60,5 +60,31 @@ export function shortlist(parts: Excerpt[], question: string, file: string) {
         ) + (source.path === file ? 0.05 : 0),
     }))
     .sort((a, b) => b.score - a.score);
+  // Broad questions need examples from multiple parts of the project.
+  if (
+    /\b(architecture|overview|project|codebase|repo|repository)\b/i.test(
+      question,
+    )
+  ) {
+    const firstByFile = new Map<string, Excerpt>();
+    for (const { source } of ranked)
+      if (
+        !firstByFile.has(source.path) &&
+        !/(^|\/)(tests?|__tests__)\/|\.(test|spec)\./.test(source.path)
+      )
+        firstByFile.set(source.path, source);
+    const files = [...firstByFile.values()].sort(
+      (a, b) =>
+        Number(/(^|\/)(main|index|app)\./i.test(b.path)) -
+        Number(/(^|\/)(main|index|app)\./i.test(a.path)),
+    );
+    return [
+      ...new Set([
+        ...ranked.slice(0, 3).map((r) => r.source),
+        ...files,
+        ...ranked.map((r) => r.source),
+      ]),
+    ].slice(0, 12);
+  }
   return ranked.slice(0, 12).map((r) => r.source);
 }

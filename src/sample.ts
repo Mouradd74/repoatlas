@@ -40,6 +40,12 @@ export const sample: Graph = {
   sha: "",
   omitted: 0,
   files,
+  resources: [
+    { kind: "Route", label: "GET /orders", file: "api/routes.ts", line: 1 },
+    { kind: "Route", label: "GET /search", file: "api/routes.ts", line: 2 },
+    { kind: "Database", label: "pg", file: "data/db.ts", line: 1 },
+    { kind: "Database", label: "redis", file: "data/cache.ts", line: 1 },
+  ],
   edges: dependencies.flatMap((targets, i) =>
     targets.map((j, k) => ({ from: files[i], to: files[j], line: k + 1 })),
   ),

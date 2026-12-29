@@ -361,3 +361,134 @@ footer {
 .claims p {
   line-height: 1.7;
 }
+.diagrams {
+  width: fit-content;
+  max-width: 100%;
+  border: 1px solid #273549;
+}
+.diagrams button {
+  padding: 7px 15px;
+}
+.architecture {
+  height: clamp(550px, 68vh, 830px);
+  overflow: auto;
+  background:
+    radial-gradient(#223049 0.8px, transparent 1px) 0 0/18px 18px,
+    #09111c;
+}
+.architecture p {
+  padding: 0 18px;
+}
+.architecture svg {
+  position: static;
+  width: 100%;
+  min-width: 630px;
+  height: auto;
+  cursor: default;
+  touch-action: auto;
+}
+.architecture text {
+  font: 600 11px monospace;
+  fill: #9db5d2;
+  letter-spacing: 1px;
+}
+.architecture foreignObject button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 2px 8px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-size: 13px;
+  border-color: #435a78;
+}
+.architecture button[aria-pressed="true"] {
+  border-color: #79efd0;
+}
+.architecture small {
+  display: block;
+  font: 11px monospace;
+  color: #99abc2;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.infra {
+  padding: 24px;
+}
+.infra p {
+  padding: 0;
+}
+.services {
+  display: grid;
+  grid-template-columns: 39% 54%;
+  gap: 7%;
+  align-items: center;
+  padding: 18px 0;
+  border-top: 1px solid #263648;
+}
+.services button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font: 14px monospace;
+  padding: 15px 5px;
+}
+.service {
+  position: relative;
+  background: #101e2e;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #2d435e;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.service:before {
+  content: "";
+  position: absolute;
+  width: 7%;
+  height: 1px;
+  background: #7ad4bc;
+  left: -7%;
+  top: 50%;
+}
+.service strong {
+  font: 14px monospace;
+  display: inline-block;
+  margin-top: 5px;
+  max-width: 100%;
+}
+.service a {
+  float: right;
+  font-size: 12px;
+}
+.services > div {
+  position: relative;
+}
+.services > div:before {
+  content: "";
+  position: absolute;
+  left: -7%;
+  top: 44px;
+  bottom: 44px;
+  border-left: 1px solid #7ad4bc;
+}
+.services > div:after {
+  content: "";
+  position: absolute;
+  left: -13%;
+  width: 6%;
+  top: 50%;
+  border-top: 1px solid #7ad4bc;
+}
+@media (max-width: 900px) {
+  .architecture {
+    grid-column: 1/-1;
+    grid-row: 1;
+    height: 500px;
+  }
+  .infra {
+    padding: 10px;
+  }
+  .diagrams button {
+    padding: 7px;
+  }
+}

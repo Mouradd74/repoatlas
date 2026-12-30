@@ -34,7 +34,7 @@ def run(args, database):
     from alembic import command
     from alembic.config import Config
 
-    from .evaluate import SUITES, evaluate, metrics
+    from .evaluate import INDEPENDENT, SUITES, evaluate, metrics
     from .store import DB, connection, publish
 
     if DB != database.resolve() or database.exists():
@@ -42,10 +42,12 @@ def run(args, database):
 
     command.upgrade(Config("alembic.ini"), "head")
     results = {}
-    for name, (sha, cases) in SUITES.items():
+    for name, (sha, cases) in (INDEPENDENT if args.independent else SUITES).items():
         raw = snapshot_bytes(name, sha, args)
         snapshot = json.loads(raw)
         graph = snapshot["graph"]
+        if "symbols" not in snapshot:
+            raise RuntimeError("Rescan with the symbol-aware scanner before replay")
         if (
             graph["name"].lower() != name
             or graph["sha"] != sha
@@ -67,7 +69,9 @@ def run(args, database):
             "indexed": len(graph["files"]),
             "omitted": graph["omitted"],
             "fts5": evaluate(sha, baseline=True),
-            "ranked": evaluate(sha),
+            "ranked": evaluate(sha, use_symbols=False),
+            "symbols": evaluate(sha),
+            "declarations": len(snapshot.get("symbols", [])),
         }
         with connection(True) as db:
             db.execute("DELETE FROM chunks WHERE job=?", (sha,))
@@ -76,7 +80,7 @@ def run(args, database):
         mode: metrics(
             [rank for repo in results.values() for rank in repo[mode]["ranks"]]
         )
-        for mode in ("fts5", "ranked")
+        for mode in ("fts5", "ranked", "symbols")
     }
     print(
         json.dumps(
@@ -90,9 +94,10 @@ def run(args, database):
     )
     if args.check and (
         any(
-            r["ranked"]["hits@4"] < r["ranked"]["cases"] * 0.5 for r in results.values()
+            r["symbols"]["hits@4"] < r["symbols"]["cases"] * 0.5
+            for r in results.values()
         )
-        or totals["ranked"]["hits@4"] < totals["fts5"]["hits@4"]
+        or totals["symbols"]["hits@4"] < totals["fts5"]["hits@4"]
     ):
         raise SystemExit(
             "Top-four hit rate regressed below baseline or a repository fell below 50%"
@@ -107,6 +112,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--offline", action="store_true", help="Use only previously saved snapshots"
     )
+    parser.add_argument("--independent", action="store_true")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     if args.offline and not args.cache:

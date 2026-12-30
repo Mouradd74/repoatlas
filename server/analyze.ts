@@ -43,9 +43,53 @@ function resolve(
   ].find((f) => files.has(f));
 }
 
+export type Declaration = {
+  file: string;
+  line: number;
+  name: string;
+  kind: "class" | "function" | "method";
+};
+function declaration(
+  node: ts.Node,
+  ast: ts.SourceFile,
+): Declaration | undefined {
+  let kind: Declaration["kind"] = "function";
+  let name: ts.Node | undefined;
+  if (ts.isClassDeclaration(node)) {
+    kind = "class";
+    name = node.name;
+  } else if (ts.isMethodDeclaration(node)) {
+    kind = "method";
+    name = node.name;
+  } else if (ts.isFunctionDeclaration(node)) name = node.name;
+  else if (
+    ts.isVariableDeclaration(node) &&
+    node.initializer &&
+    (ts.isArrowFunction(node.initializer) ||
+      ts.isFunctionExpression(node.initializer))
+  )
+    name = node.name;
+  else if (
+    ts.isBinaryExpression(node) &&
+    node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+    ts.isPropertyAccessExpression(node.left) &&
+    (ts.isFunctionExpression(node.right) || ts.isArrowFunction(node.right))
+  ) {
+    kind = "method";
+    name = node.left.name;
+  }
+  if (!name || !ts.isIdentifier(name) || name.text.length > 160) return;
+  return {
+    file: ast.fileName,
+    name: name.text,
+    kind,
+    line: ast.getLineAndCharacterOfPosition(name.getStart(ast)).line + 1,
+  };
+}
 export function analyze(
   sources: Map<string, string>,
   resources?: Resource[],
+  symbols?: Declaration[],
 ): Edge[] {
   const aliases = new Map<string, string[]>();
   const config = ts.parseConfigFileTextToJson(
@@ -72,6 +116,10 @@ export function analyze(
     const ast = ts.createSourceFile(from, text, ts.ScriptTarget.Latest);
     const seen = new Set<string>();
     function visit(node: ts.Node) {
+      if (symbols && symbols.length < 50000) {
+        const sym = declaration(node, ast);
+        if (sym) symbols.push(sym);
+      }
       if (resources) {
         const found = resource(node, ast);
         if (found) resources.push(found);

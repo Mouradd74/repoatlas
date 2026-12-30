@@ -1,0 +1,38 @@
+{
+  "queued": 8,
+  "overload_429": 4,
+  "deduplicated": 1,
+  "ready": 8,
+  "drain_ms": 368.82,
+  "search": [
+    {
+      "concurrency": 1,
+      "requests": 96,
+      "per_second": 246.0,
+      "p50_ms": 3.77,
+      "p95_ms": 5.57,
+      "p99_ms": 9.56
+    },
+    {
+      "concurrency": 8,
+      "requests": 96,
+      "per_second": 406.2,
+      "p50_ms": 17.39,
+      "p95_ms": 38.24,
+      "p99_ms": 45.74
+    },
+    {
+      "concurrency": 24,
+      "requests": 96,
+      "per_second": 277.6,
+      "p50_ms": 67.42,
+      "p95_ms": 180.72,
+      "p99_ms": 193.52
+    }
+  ],
+  "single_client_burst": {
+    "200": 60,
+    "429": 10
+  },
+  "traces": 371
+}

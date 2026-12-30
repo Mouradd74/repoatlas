@@ -4,9 +4,9 @@ RepoAtlas can answer graph questions offline. **Search code** uses SQLite. **Ask
 
 ## From a question to an answer
 
-1. The browser resolves known graph questions locally. Other questions reach FastAPI. The server validates the snapshot and file, retrieves FTS5 candidates and scores filename tokens and matching HTTP routes. It favors distinct paths in the first four results.
+1. The browser resolves known graph questions locally. Other questions reach FastAPI. The server validates the snapshot and file, retrieves FTS5 candidates and scores filename tokens and matching HTTP routes. It favors distinct paths in the first four results. For new snapshots it promotes one matching declaration from an indexed Python or JS/TS class, function or method. Older snapshots require a fresh scan.
 2. For an AI request, the server checks the question, selected path, previous exchange and candidate text. It checks the answer cache before spending money. A changed vector count invalidates earlier answers.
-3. The embedding request contains the question and up to twelve uncached candidate paths and excerpts. SQLite ranks all available vectors in this snapshot by cosine distance. The final four include both the nearest vector and the leading keyword result. On embedding failure, chat can use keyword matches.
+3. The embedding request contains the question and up to twelve uncached candidate paths and excerpts. SQLite ranks all available vectors in this snapshot by cosine distance. The initial ranking combines the nearest vector and the leading keyword result. Explicit identifiers in the selected file can reserve two of the four chat slots for the declaration and following excerpt. Both are screened again. On embedding failure, chat can use keyword matches.
 4. The chat model receives the question, intent, selected path, up to 750 characters of prior context and up to four numbered excerpts. It can return an empty list if evidence is insufficient. The UI builds GitHub links from validated excerpt IDs and the pinned commit.
 5. A provider error or invalid answer triggers one attempt with the other configured model. If neither produces valid output, the user sees local evidence. The two models use the same OpenRouter account, so a gateway outage can affect both.
 
@@ -39,6 +39,8 @@ These checks can miss obfuscated instructions, split secrets or misleading claim
 
 ## Reproduce the file retrieval evaluation
 
+For the current three-way comparison, live pilot and load exercise see [measured results](results.md). The two-arm report below predates declaration lookup. Use a fresh cache after upgrading the scanner.
+
 Use the native Python environment and Node dependencies from [setup](backend.md#native-setup). The paired runner creates a disposable SQLite database and selects one pinned repository at a time. No Redis, provider key or running service is needed. The first command fetches public GitHub files into a fresh local cache. The next uses only that cache. Keep the cache outside version control because it contains source.
 
 ```sh
@@ -65,6 +67,6 @@ Both arms share stemming, stop words, prefix queries, FTS5 candidates, README.md
 
 Three misses remain in both arms. RepoAtlas intent classification missed backend/policy.py, Click isolation missed src/click/testing.py and Requests digest authentication missed src/requests/auth.py. The worker question dropped from first to second for RepoAtlas. Click help formatting dropped from second to third. The earlier thesis-only baseline used different preprocessing and is not directly comparable.
 
-The sample favors English and Python, includes a mixed TypeScript project, and has only one target per question. Another relevant file can score as a miss. The scanner omitted one thesis file. This does not measure line accuracy, answer quality or live model performance. No paid embeddings or chat were used. Hybrid retrieval, fallback quality and cost under load remain unmeasured. Provider tests simulate responses and errors.
+The sample favors English and Python, includes a mixed TypeScript project, and has only one target per question. Another relevant file can score as a miss. The scanner omitted one thesis file. This does not measure line accuracy, answer quality or live model performance. No paid embeddings or chat were used. The offline report does not measure hybrid retrieval, provider fallback or cost under load.
 
 The runner stops on a missing target or incomplete download. The optional check also fails below 50% hits at four on any repository or if reranked aggregate hits fall below FTS5. CI checks the saved report arithmetic and pinned case counts without network downloads. Rerun the paired benchmark separately after changing ranking. A single existing pinned snapshot can also be evaluated with `python -m backend.evaluate SCAN_ID`. The separate hybrid option requires an index and incurs provider charges.

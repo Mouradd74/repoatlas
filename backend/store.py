@@ -10,6 +10,8 @@ import sqlite_vec
 from sqlalchemy import create_engine, event
 from sqlalchemy.pool import NullPool
 
+from . import symbols
+
 ROOT = Path(__file__).resolve().parents[1]
 DB = Path(os.getenv("ATLAS_DB", ROOT / "var/atlas.sqlite")).resolve()
 DB.parent.mkdir(parents=True, exist_ok=True)
@@ -42,8 +44,16 @@ def connection(write=False):
 
 def publish(job, snapshot):
     graph = snapshot["graph"]
+    # Truncating a JS string at 900 UTF-16 units can leave half a surrogate pair.
     rows = [
-        (job, s["path"], s["start"], s["end"], s["text"]) for s in snapshot["parts"]
+        (
+            job,
+            s["path"],
+            s["start"],
+            s["end"],
+            re.sub(r"[\ud800-\udfff]", "\ufffd", s["text"]),
+        )
+        for s in snapshot["parts"]
     ]
     payload = json.dumps(graph, separators=(",", ":"))
     with connection(True) as db:
@@ -55,6 +65,7 @@ def publish(job, snapshot):
             db.executemany(
                 "INSERT INTO chunks(job,path,first,last,body) VALUES(?,?,?,?,?)", rows
             )
+            symbols.index(db, job, snapshot.get("symbols", []))
 
 
 def stem(word):
@@ -90,7 +101,7 @@ def rerank(rows, terms):
     return primary[:4] + extra + primary[4:]
 
 
-def search(job, question, file, *, rerank_hits=True):
+def search(job, question, file, *, rerank_hits=True, use_symbols=True):
     terms = [
         stem(w)
         for w in re.findall(r"\w+", question)
@@ -138,7 +149,10 @@ def search(job, question, file, *, rerank_hits=True):
                 (job, file),
             )
         )
-    return list({r["rowid"]: dict(r) for r in rows}.values())[:12]
+        parts = list({r["rowid"]: dict(r) for r in rows}.values())
+        if rerank_hits and use_symbols:
+            parts = symbols.promote(db, job, question, parts)
+        return parts[:12]
 
 
 def cleanup():

@@ -1,0 +1,293 @@
+{
+  "sqlite": "3.53.1",
+  "repositories": {
+    "mouradd74/thesis": {
+      "revision": "8bee2106f6cb392fa56e5e071e70462b1c31f6ab",
+      "snapshot_sha256": "9dc9c624e23904dde9efcb59a56e94130b220f57e2ee168b94daa1a567ea58ec",
+      "indexed": 101,
+      "omitted": 1,
+      "fts5": {
+        "cases": 8,
+        "hits@1": 2,
+        "hits@4": 5,
+        "MRR@4": 0.375,
+        "ranks": [
+          1,
+          0,
+          2,
+          0,
+          4,
+          4,
+          1,
+          0
+        ]
+      },
+      "ranked": {
+        "cases": 8,
+        "hits@1": 7,
+        "hits@4": 8,
+        "MRR@4": 0.9062,
+        "ranks": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          4,
+          1,
+          1
+        ]
+      },
+      "symbols": {
+        "cases": 8,
+        "hits@1": 7,
+        "hits@4": 8,
+        "MRR@4": 0.9062,
+        "ranks": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          4,
+          1,
+          1
+        ]
+      },
+      "declarations": 193
+    },
+    "mouradd74/repoatlas": {
+      "revision": "055afe9a9fc3ee807955cd692b326ebf6982a4d7",
+      "snapshot_sha256": "20fbdd67bbd708352789b559d7044206f909042fb244f9977f9bd611e6e26040",
+      "indexed": 56,
+      "omitted": 0,
+      "fts5": {
+        "cases": 5,
+        "hits@1": 2,
+        "hits@4": 4,
+        "MRR@4": 0.6,
+        "ranks": [
+          2,
+          1,
+          0,
+          1,
+          2
+        ]
+      },
+      "ranked": {
+        "cases": 5,
+        "hits@1": 1,
+        "hits@4": 4,
+        "MRR@4": 0.5,
+        "ranks": [
+          2,
+          1,
+          0,
+          2,
+          2
+        ]
+      },
+      "symbols": {
+        "cases": 5,
+        "hits@1": 3,
+        "hits@4": 5,
+        "MRR@4": 0.8,
+        "ranks": [
+          2,
+          1,
+          1,
+          1,
+          2
+        ]
+      },
+      "declarations": 126
+    },
+    "pallets/click": {
+      "revision": "fb0a8e1a6283e5267478120a6cc0a01909fff3b0",
+      "snapshot_sha256": "8015b326d04f9beec20244211afeb96d879efef1fa05add3104d759a698f0feb",
+      "indexed": 200,
+      "omitted": 0,
+      "fts5": {
+        "cases": 5,
+        "hits@1": 1,
+        "hits@4": 2,
+        "MRR@4": 0.3,
+        "ranks": [
+          0,
+          0,
+          1,
+          0,
+          2
+        ]
+      },
+      "ranked": {
+        "cases": 5,
+        "hits@1": 2,
+        "hits@4": 4,
+        "MRR@4": 0.5667,
+        "ranks": [
+          0,
+          1,
+          1,
+          2,
+          3
+        ]
+      },
+      "symbols": {
+        "cases": 5,
+        "hits@1": 4,
+        "hits@4": 5,
+        "MRR@4": 0.9,
+        "ranks": [
+          1,
+          1,
+          1,
+          2,
+          1
+        ]
+      },
+      "declarations": 2118
+    },
+    "psf/requests": {
+      "revision": "c184a0aa7339f34552864ca8adcd1b9b5191e9ea",
+      "snapshot_sha256": "33dead2c4863ba91fc6b36a5756d8badd825ef0c52cf9c8e3bd6f1595dd58f19",
+      "indexed": 52,
+      "omitted": 0,
+      "fts5": {
+        "cases": 5,
+        "hits@1": 1,
+        "hits@4": 4,
+        "MRR@4": 0.4333,
+        "ranks": [
+          3,
+          3,
+          0,
+          1,
+          2
+        ]
+      },
+      "ranked": {
+        "cases": 5,
+        "hits@1": 2,
+        "hits@4": 4,
+        "MRR@4": 0.5667,
+        "ranks": [
+          3,
+          1,
+          0,
+          1,
+          2
+        ]
+      },
+      "symbols": {
+        "cases": 5,
+        "hits@1": 5,
+        "hits@4": 5,
+        "MRR@4": 1.0,
+        "ranks": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "declarations": 807
+    }
+  },
+  "total": {
+    "fts5": {
+      "cases": 23,
+      "hits@1": 6,
+      "hits@4": 15,
+      "MRR@4": 0.4203,
+      "ranks": [
+        1,
+        0,
+        2,
+        0,
+        4,
+        4,
+        1,
+        0,
+        2,
+        1,
+        0,
+        1,
+        2,
+        0,
+        0,
+        1,
+        0,
+        2,
+        3,
+        3,
+        0,
+        1,
+        2
+      ]
+    },
+    "ranked": {
+      "cases": 23,
+      "hits@1": 12,
+      "hits@4": 20,
+      "MRR@4": 0.6703,
+      "ranks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        1,
+        1,
+        2,
+        1,
+        0,
+        2,
+        2,
+        0,
+        1,
+        1,
+        2,
+        3,
+        3,
+        1,
+        0,
+        1,
+        2
+      ]
+    },
+    "symbols": {
+      "cases": 23,
+      "hits@1": 19,
+      "hits@4": 23,
+      "MRR@4": 0.9022,
+      "ranks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  }
+}

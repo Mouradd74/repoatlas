@@ -2,7 +2,13 @@ import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import type { Edge, Resource } from "../src/graph";
 
-type Index = { edges: Edge[]; resources: Resource[]; failed: string[] };
+import type { Declaration } from "./analyze";
+type Index = {
+  symbols: Declaration[];
+  edges: Edge[];
+  resources: Resource[];
+  failed: string[];
+};
 export async function pythonIndex(
   sources: Map<string, string>,
 ): Promise<Index> {
@@ -10,6 +16,7 @@ export async function pythonIndex(
   const empty = {
     edges: [],
     resources: [],
+    symbols: [],
     failed: python.map(([file]) => file),
   };
   if (!python.length) return empty;

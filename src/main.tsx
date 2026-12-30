@@ -1,4 +1,5 @@
 import { Operations } from "./Operations";
+import examples from "./showcase.json";
 import { Icon, Jump } from "./Workspace";
 import { FileTree, Coverage } from "./Inventory";
 import { Hierarchy, Infrastructure } from "./Architecture";
@@ -14,6 +15,7 @@ import "./style.css";
 import "./workspace.css";
 
 type Session = { graph: Graph; id: string; ai: boolean };
+const showcase = import.meta.env.MODE === "showcase";
 const demo = { graph: sample, id: "", ai: false };
 function Explorer(session: Session) {
   const { graph } = session;
@@ -177,7 +179,16 @@ function Explorer(session: Session) {
             </>
           ) : (
             <>
-              <Operations />
+              {showcase ? (
+                <p>
+                  Offline benchmark ·{" "}
+                  <a href="https://github.com/Mouradd74/repoatlas/blob/main/docs/independent.json">
+                    104 of 110 top-four hits
+                  </a>
+                </p>
+              ) : (
+                <Operations />
+              )}
               <h3>Most imported</h3>
               <p>Direct importers per file</p>
               {ranked.length === 0 && <p>No internal imports found.</p>}
@@ -322,6 +333,40 @@ function Explorer(session: Session) {
   );
 }
 
+function Showcase() {
+  const [index, choose] = useState(0);
+  const graph = examples[index] as Graph;
+  return (
+    <>
+      <header>
+        <div className="brand">
+          <Icon name="Logo" />
+          RepoAtlas
+        </div>
+        <div className="bar showcaseBar">
+          <span>Interactive demo</span>
+          <div
+            className="switch"
+            aria-label="Repository snapshots"
+            role="group"
+          >
+            {examples.map((g, i) => (
+              <button
+                key={g.sha}
+                aria-pressed={i === index}
+                onClick={() => choose(i)}
+              >
+                {i === 0 ? "Thesis · ML" : "RepoAtlas"}
+              </button>
+            ))}
+          </div>
+        </div>
+        <a href="https://github.com/Mouradd74/repoatlas">GitHub ↗</a>
+      </header>
+      <Explorer key={graph.sha} graph={graph} id="" ai={false} />
+    </>
+  );
+}
 function App() {
   const [repository, edit] = useState("Mouradd74/repoatlas");
   const [stage, progress] = useState("Mapping…");
@@ -402,4 +447,6 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  showcase ? <Showcase /> : <App />,
+);

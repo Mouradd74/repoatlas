@@ -77,3 +77,14 @@ test("ML evidence comes from the AST, not a frontend component name", async () =
   assert.match(result!.text, /PyTorch/);
   assert.deepEqual(result!.files, ["ml/models/net.py"]);
 });
+
+test("source wins over a full bucket of documentation examples", () => {
+  const paths = [
+    ...Array.from({ length: 250 }, (_, i) => "docs/examples/" + i + ".py"),
+    "package/main.py",
+  ];
+  const { queue } = inventory(
+    paths.map((path) => ({ path, type: "blob", mode: "100644", size: 20 })),
+  );
+  assert.equal(queue[0].path, "package/main.py");
+});

@@ -1,7 +1,7 @@
 import { inventory, type Entry } from "./inventory";
 import { pythonIndex } from "./python";
 import type { Graph, Resource } from "../src/graph";
-import { analyze } from "./analyze";
+import { analyze, type Declaration } from "./analyze";
 import { chunks } from "./search";
 export function repository(input: string) {
   const name = input
@@ -16,7 +16,11 @@ export function repository(input: string) {
     throw Error("Invalid repository");
   return name;
 }
-export type Snapshot = { graph: Graph; parts: ReturnType<typeof chunks> };
+export type Snapshot = {
+  symbols?: Declaration[];
+  graph: Graph;
+  parts: ReturnType<typeof chunks>;
+};
 export async function load(
   name: string,
   cache?: Iterable<Snapshot>,
@@ -98,10 +102,12 @@ export async function load(
   for (const file of items)
     if (python.failed.includes(file.path)) file.status = "text only";
   const resources: Resource[] = python.resources;
-  const edges = [...analyze(ordered, resources), ...python.edges].sort((a, b) =>
-    a.from.localeCompare(b.from),
-  );
+  const edges = [
+    ...analyze(ordered, resources, python.symbols),
+    ...python.edges,
+  ].sort((a, b) => a.from.localeCompare(b.from));
   return {
+    symbols: python.symbols,
     parts: chunks(ordered),
     graph: {
       name,

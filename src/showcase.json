@@ -1,0 +1,3278 @@
+[
+  {
+    "name": "mouradd74/thesis",
+    "sha": "8bee2106f6cb392fa56e5e071e70462b1c31f6ab",
+    "omitted": 1,
+    "files": [
+      "AGENTS.md",
+      "CLAUDE.md",
+      "content.md",
+      "CONTRIBUTING.md",
+      "Dockerfile",
+      "docs/ML_ARCHITECTURE.md",
+      "eslint.config.mjs",
+      "ml/__init__.py",
+      "ml/api/__init__.py",
+      "ml/api/main.py",
+      "ml/models/__init__.py",
+      "ml/models/clustering.py",
+      "ml/models/dkt.py",
+      "ml/models/style_classifier.py",
+      "ml/requirements.txt",
+      "ml/training/__init__.py",
+      "ml/training/generate_seed_sql_v2.py",
+      "ml/training/train_clustering.py",
+      "ml/training/train_dkt.py",
+      "ml/training/train_style_classifier.py",
+      "next.config.ts",
+      "package.json",
+      "postcss.config.mjs",
+      "probe_v2.mjs",
+      "probe.mjs",
+      "README.md",
+      "scripts/backfill_names.sql",
+      "src/app/api/chat/route.ts",
+      "src/app/api/transcript/route.ts",
+      "src/app/layout.tsx",
+      "src/app/login/actions.ts",
+      "src/app/login/page.tsx",
+      "src/app/onboarding/layout.tsx",
+      "src/app/onboarding/page.tsx",
+      "src/app/page.tsx",
+      "src/app/signup/actions.ts",
+      "src/app/signup/page.tsx",
+      "src/app/student/assignments/page.tsx",
+      "src/app/student/layout.tsx",
+      "src/app/student/learning-style/actions.ts",
+      "src/app/student/loading.tsx",
+      "src/app/student/page.tsx",
+      "src/app/student/subjects/[id]/AdaptiveExamPanel.tsx",
+      "src/app/student/subjects/[id]/ExamPanel.tsx",
+      "src/app/student/subjects/[id]/LessonChat.tsx",
+      "src/app/student/subjects/[id]/LessonTabs.tsx",
+      "src/app/student/subjects/[id]/page.tsx",
+      "src/app/student/subjects/[id]/QuizPanel.tsx",
+      "src/app/student/todo/page.tsx",
+      "src/app/teacher/analytics/MasteryHeatmap.tsx",
+      "src/app/teacher/analytics/page.tsx",
+      "src/app/teacher/analytics/SubjectFilter.tsx",
+      "src/app/teacher/content/[subjectId]/page.tsx",
+      "src/app/teacher/content/actions.ts",
+      "src/app/teacher/content/page.tsx",
+      "src/app/teacher/content/quiz-builder/actions.ts",
+      "src/app/teacher/content/quiz-builder/page.tsx",
+      "src/app/teacher/content/quiz-builder/QuizBuilderClient.tsx",
+      "src/app/teacher/layout.tsx",
+      "src/app/teacher/page.tsx",
+      "src/app/teacher/students/[id]/actions.ts",
+      "src/app/teacher/students/[id]/page.tsx",
+      "src/app/teacher/students/[id]/ProfileCharts.tsx",
+      "src/app/teacher/students/[id]/ReportButton.tsx",
+      "src/app/teacher/students/actions.ts",
+      "src/app/teacher/students/page.tsx",
+      "src/components/onboarding/CompletionScreen.tsx",
+      "src/components/onboarding/inputs/BinaryChoice.tsx",
+      "src/components/onboarding/inputs/NumberInput.tsx",
+      "src/components/onboarding/inputs/ScaleChoice.tsx",
+      "src/components/onboarding/OnboardingFlow.tsx",
+      "src/components/onboarding/ProgressBar.tsx",
+      "src/components/onboarding/QuestionSlide.tsx",
+      "src/components/suspense/ExamSectionSuspense.tsx",
+      "src/components/suspense/MLInsightsPanelSuspense.tsx",
+      "src/components/suspense/WelcomeBannerSuspense.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/card.tsx",
+      "src/components/ui/input.tsx",
+      "src/components/ui/label.tsx",
+      "src/components/ui/LearningStyleBadge.tsx",
+      "src/components/ui/QuizReadyDialog.tsx",
+      "src/components/ui/SubmitButton.tsx",
+      "src/data/onboardingQuestions.ts",
+      "src/hooks/useSoundEffects.ts",
+      "src/hooks/useTyping.ts",
+      "src/lib/banditEngine.ts",
+      "src/lib/irt.ts",
+      "src/lib/knowledgeTracing.ts",
+      "src/lib/mlClient.ts",
+      "src/lib/naiveBayes.ts",
+      "src/lib/utils.ts",
+      "src/proxy.ts",
+      "src/utils/supabase/client.ts",
+      "src/utils/supabase/middleware.ts",
+      "src/utils/supabase/server.ts",
+      "supabase_cat_migration.sql",
+      "supabase_migrations.sql",
+      "test_debug.mjs",
+      "tsconfig.json",
+      "voice_mvp_agent_prompts.md"
+    ],
+    "edges": [
+      {
+        "from": "ml/api/main.py",
+        "to": "ml/models/dkt.py",
+        "line": 23
+      },
+      {
+        "from": "ml/api/main.py",
+        "to": "ml/models/clustering.py",
+        "line": 24
+      },
+      {
+        "from": "ml/api/main.py",
+        "to": "ml/models/style_classifier.py",
+        "line": 25
+      },
+      {
+        "from": "ml/training/train_clustering.py",
+        "to": "ml/models/clustering.py",
+        "line": 9
+      },
+      {
+        "from": "ml/training/train_dkt.py",
+        "to": "ml/models/dkt.py",
+        "line": 24
+      },
+      {
+        "from": "ml/training/train_style_classifier.py",
+        "to": "ml/training/train_clustering.py",
+        "line": 8
+      },
+      {
+        "from": "ml/training/train_style_classifier.py",
+        "to": "ml/models/style_classifier.py",
+        "line": 9
+      },
+      {
+        "from": "src/app/api/chat/route.ts",
+        "to": "src/utils/supabase/server.ts",
+        "line": 1
+      },
+      {
+        "from": "src/app/login/actions.ts",
+        "to": "src/utils/supabase/server.ts",
+        "line": 5
+      },
+      {
+        "from": "src/app/login/page.tsx",
+        "to": "src/app/login/actions.ts",
+        "line": 1
+      },
+      {
+        "from": "src/app/login/page.tsx",
+        "to": "src/components/ui/SubmitButton.tsx",
+        "line": 2
+      },
+      {
+        "from": "src/app/login/page.tsx",
+        "to": "src/components/ui/input.tsx",
+        "line": 3
+      },
+      {
+        "from": "src/app/login/page.tsx",
+        "to": "src/components/ui/label.tsx",
+        "line": 4
+      },
+      {
+        "from": "src/app/login/page.tsx",
+        "to": "src/components/ui/card.tsx",
+        "line": 5
+      },
+      {
+        "from": "src/app/onboarding/layout.tsx",
+        "to": "src/utils/supabase/server.ts",
+        "line": 1
+      },
+      {
+        "from": "src/app/onboarding/page.tsx",
+        "to": "src/components/onboarding/OnboardingFlow.tsx",
+        "line": 3
+      },
+      {
+        "from": "src/app/page.tsx",
+        "to": "src/hooks/useTyping.ts",
+        "line": 3
+      },
+      {
+        "from": "src/app/page.tsx",
+        "to": "src/components/ui/button.tsx",
+        "line": 5
+      },
+      {
+        "from": "src/app/signup/actions.ts",
+        "to": "src/utils/supabase/server.ts",
+        "line": 5
+      },
+      {
+        "from": "src/app/signup/page.tsx",
+        "to": "src/app/signup/actions.ts",
+        "line": 1
+      },
+      {
+        "from": "src/app/signup/page.tsx",
+        "to": "src/components/ui/SubmitButton.tsx",
+        "line": 2
+      },
+      {
+        "from": "src/app/signup/page.tsx",
+        "to": "src/components/ui/input.tsx",
+        "line": 3
+      },
+      {
+        "from": "src/app/signup/page.tsx",
+        "to": "src/components/ui/label.tsx",
+        "line": 4
+      },
+      {
+        "from": "src/app/signup/page.tsx",
+        "to": "src/components/ui/card.tsx",
+        "line": 5
+      },
+      {
+        "from": "src/app/student/assignments/page.tsx",
+        "to": "src/utils/supabase/server.ts",
+        "line": 1
+      },
+      {
+        "from": "src/app/student/assignments/page.tsx",
+        "to": "src/components/ui/card.tsx",
+        "line": 3
+      },
+      {
+        "from": "src/app/student/assignments/page.tsx",
+        "to": "src/components/ui/button.tsx",
+        "line": 4
+      },
+      {
+        "from": "src/app/student/layout.tsx",
+        "to": "src/utils/supabase/server.ts",
+        "line": 1
+      },
+      {
+        "from": "src/app/student/layout.tsx",
+        "to": "src/components/ui/button.tsx",
+        "line": 5
+      },
+      {
+        "from": "src/app/student/learning-style/actions.ts",
+        "to": "src/utils/supabase/server.ts",
+        "line": 3
+      },
+      {
+        "from": "src/app/student/learning-style/actions.ts",
+        "to": "src/lib/naiveBayes.ts",
+        "line": 5
+      },
+      {
+        "from": "src/app/student/learning-style/actions.ts",
+        "to": "src/lib/banditEngine.ts",
+        "line": 6
+      },
+      {
+        "from": "src/app/student/page.tsx",
+        "to": "src/utils/supabase/server.ts",
+        "line": 1
+      },
+      {
+        "from": "src/app/student/page.tsx",
+        "to": "src/components/ui/card.tsx",
+        "line": 3
+      },
+      {
+        "from": "src/app/student/page.tsx",
+        "to": "src/components/suspense/WelcomeBannerSuspense.tsx",
+        "line": 6
+      },
+      {
+        "from": "src/app/student/subjects/[id]/AdaptiveExamPanel.tsx",
+        "to": "src/components/ui/button.tsx",
+        "line": 5
+      },
+      {
+        "from": "src/app/student/subjects/[id]/AdaptiveExamPanel.tsx",
+        "to": "src/app/teacher/content/actions.ts",
+        "line": 6
+      },
+      {
+        "from": "src/app/student/subjects/[id]/AdaptiveExamPanel.tsx",
+        "to": "src/lib/irt.ts",
+        "line": 7
+      },
+      {
+        "from": "src/app/student/subjects/[id]/ExamPanel.tsx",
+        "to": "src/components/ui/button.tsx",
+        "line": 5
+      },
+      {
+        "from": "src/app/student/subjects/[id]/ExamPanel.tsx",
+        "to": "src/app/teacher/content/actions.ts",
+        "line": 6
+      },
+      {
+        "from": "src/app/student/subjects/[id]/LessonTabs.tsx",
+        "to": "src/components/ui/card.tsx",
+        "line": 4
+      },
+      {
+        "from": "src/app/student/subjects/[id]/LessonTabs.tsx",
+        "to": "src/app/student/subjects/[id]/QuizPanel.tsx",
+        "line": 6
+      },
+      {
+        "from": "src/app/student/subjects/[id]/LessonTabs.tsx",
+        "to": "src/app/student/subjects/[id]/LessonChat.tsx",
+        "line": 7
+      },
+      {
+        "from": "src/app/student/subjects/[id]/LessonTabs.tsx",
+        "to": "src/components/ui/QuizReadyDialog.tsx",
+        "line": 8
+      },
+      {
+        "from": "src/app/student/subjects/[id]/LessonTabs.tsx",
+        "to": "src/app/student/learning-style/actions.ts",
+        "line": 9
+      },
+      {
+        "from": "src/app/student/subjects/[id]/LessonTabs.tsx",
+        "to": "src/lib/naiveBayes.ts",
+        "line": 10
+      },
+      {
+        "from": "src/app/student/subjects/[id]/page.tsx",
+        "to": "src/utils/supabase/server.ts",
+        "line": 1
+      },
+      {
+        "from": "src/app/student/subjects/[id]/page.tsx",
+        "to": "src/app/student/subjects/[id]/LessonTabs.tsx",
+        "line": 3
+      },
+      {
+        "from": "src/app/student/subjects/[id]/page.tsx",
+        "to": "src/app/student/learning-style/actions.ts",
+        "line": 4
+      },
+      {
+        "from": "src/app/student/subjects/[id]/page.tsx",
+        "to": "src/components/ui/LearningStyleBadge.tsx",
+        "line": 5
+      },
+      {
+        "from": "src/app/student/subjects/[id]/page.tsx",
+        "to": "src/components/suspense/MLInsightsPanelSuspense.tsx",
+        "line": 7
+      },
+      {
+        "from": "src/app/student/subjects/[id]/page.tsx",
+        "to": "src/components/suspense/ExamSectionSuspense.tsx",
+        "line": 8
+      },
+      {
+        "from": "src/app/student/subjects/[id]/QuizPanel.tsx",
+        "to": "src/components/ui/button.tsx",
+        "line": 3
+      },
+      {
+        "from": "src/app/student/subjects/[id]/QuizPanel.tsx",
+        "to": "src/app/teacher/content/actions.ts",
+        "line": 4
+      },
+      {
+        "from": "src/app/student/subjects/[id]/QuizPanel.tsx",
+        "to": "src/app/student/learning-style/actions.ts",
+        "line": 5
+      },
+      {
+        "from": "src/app/student/todo/page.tsx",
+        "to": "src/utils/supabase/server.ts",
+        "line": 1
+      },
+      {
+        "from": "src/app/student/todo/page.tsx",
+        "to": "src/components/ui/card.tsx",
+        "line": 3
+      },
+      {
+        "from": "src/app/student/todo/page.tsx",
+        "to": "src/components/ui/button.tsx",
+        "line": 4
+      },
+      {
+        "from": "src/app/student/todo/page.tsx",
+        "to": "src/lib/mlClient.ts",
+        "line": 6
+      },
+      {
+        "from": "src/app/student/todo/page.tsx",
+        "to": "src/components/ui/LearningStyleBadge.tsx",
+        "line": 7
+      },
+      {
+        "from": "src/app/teacher/analytics/MasteryHeatmap.tsx",
+        "to": "src/components/ui/card.tsx",
+        "line": 4
+      },
+      {
+        "from": "src/app/teacher/analytics/page.tsx",
+        "to": "src/utils/supabase/server.ts",
+        "line": 1
+      },
+      {
+        "from": "src/app/teacher/analytics/page.tsx",
+        "to": "src/components/ui/card.tsx",
+        "line": 2
+      },
+      {
+        "from": "src/app/teacher/analytics/page.tsx",
+        "to": "src/lib/mlClient.ts",
+        "line": 3
+      },
+      {
+        "from": "src/app/teacher/analytics/page.tsx",
+        "to": "src/app/teacher/analytics/SubjectFilter.tsx",
+        "line": 5
+      },
+      {
+        "from": "src/app/teacher/analytics/page.tsx",
+        "to": "src/app/teacher/analytics/MasteryHeatmap.tsx",
+        "line": 7
+      },
+      {
+        "from": "src/app/teacher/analytics/SubjectFilter.tsx",
+        "to": "src/components/ui/button.tsx",
+        "line": 5
+      },
+      {
+        "from": "src/app/teacher/content/[subjectId]/page.tsx",
+        "to": "src/utils/supabase/server.ts",
+        "line": 1
+      },
+      {
+        "from": "src/app/teacher/content/[subjectId]/page.tsx",
+        "to": "src/components/ui/card.tsx",
+        "line": 3
+      },
+      {
+        "from": "src/app/teacher/content/[subjectId]/page.tsx",
+        "to": "src/components/ui/button.tsx",
+        "line": 4
+      },
+      {
+        "from": "src/app/teacher/content/[subjectId]/page.tsx",
+        "to": "src/components/ui/input.tsx",
+        "line": 5
+      },
+      {
+        "from": "src/app/teacher/content/[subjectId]/page.tsx",
+        "to": "src/components/ui/label.tsx",
+        "line": 6
+      },
+      {
+        "from": "src/app/teacher/content/[subjectId]/page.tsx",
+        "to": "src/app/teacher/content/actions.ts",
+        "line": 9
+      },
+      {
+        "from": "src/app/teacher/content/actions.ts",
+        "to": "src/utils/supabase/server.ts",
+        "line": 3
+      },
+      {
+        "from": "src/app/teacher/content/actions.ts",
+        "to": "src/lib/knowledgeTracing.ts",
+        "line": 11
+      },
+      {
+        "from": "src/app/teacher/content/actions.ts",
+        "to": "src/lib/irt.ts",
+        "line": 12
+      },
+      {
+        "from": "src/app/teacher/content/page.tsx",
+        "to": "src/utils/supabase/server.ts",
+        "line": 1
+      },
+      {
+        "from": "src/app/teacher/content/page.tsx",
+        "to": "src/app/teacher/content/actions.ts",
+        "line": 2
+      },
+      {
+        "from": "src/app/teacher/content/page.tsx",
+        "to": "src/components/ui/button.tsx",
+        "line": 3
+      },
+      {
+        "from": "src/app/teacher/content/page.tsx",
+        "to": "src/components/ui/input.tsx",
+        "line": 4
+      },
+      {
+        "from": "src/app/teacher/content/page.tsx",
+        "to": "src/components/ui/label.tsx",
+        "line": 5
+      },
+      {
+        "from": "src/app/teacher/content/page.tsx",
+        "to": "src/components/ui/card.tsx",
+        "line": 6
+      },
+      {
+        "from": "src/app/teacher/content/quiz-builder/actions.ts",
+        "to": "src/utils/supabase/server.ts",
+        "line": 3
+      },
+      {
+        "from": "src/app/teacher/content/quiz-builder/page.tsx",
+        "to": "src/utils/supabase/server.ts",
+        "line": 1
+      },
+      {
+        "from": "src/app/teacher/content/quiz-builder/page.tsx",
+        "to": "src/app/teacher/content/quiz-builder/QuizBuilderClient.tsx",
+        "line": 2
+      },
+      {
+        "from": "src/app/teacher/content/quiz-builder/QuizBuilderClient.tsx",
+        "to": "src/components/ui/button.tsx",
+        "line": 4
+      },
+      {
+        "from": "src/app/teacher/content/quiz-builder/QuizBuilderClient.tsx",
+        "to": "src/components/ui/input.tsx",
+        "line": 5
+      },
+      {
+        "from": "src/app/teacher/content/quiz-builder/QuizBuilderClient.tsx",
+        "to": "src/components/ui/label.tsx",
+        "line": 6
+      },
+      {
+        "from": "src/app/teacher/content/quiz-builder/QuizBuilderClient.tsx",
+        "to": "src/components/ui/card.tsx",
+        "line": 7
+      },
+      {
+        "from": "src/app/teacher/content/quiz-builder/QuizBuilderClient.tsx",
+        "to": "src/app/teacher/content/quiz-builder/actions.ts",
+        "line": 9
+      },
+      {
+        "from": "src/app/teacher/layout.tsx",
+        "to": "src/utils/supabase/server.ts",
+        "line": 1
+      },
+      {
+        "from": "src/app/teacher/layout.tsx",
+        "to": "src/components/ui/button.tsx",
+        "line": 5
+      },
+      {
+        "from": "src/app/teacher/page.tsx",
+        "to": "src/utils/supabase/server.ts",
+        "line": 1
+      },
+      {
+        "from": "src/app/teacher/page.tsx",
+        "to": "src/components/ui/card.tsx",
+        "line": 2
+      },
+      {
+        "from": "src/app/teacher/page.tsx",
+        "to": "src/lib/mlClient.ts",
+        "line": 5
+      },
+      {
+        "from": "src/app/teacher/students/[id]/actions.ts",
+        "to": "src/utils/supabase/server.ts",
+        "line": 3
+      },
+      {
+        "from": "src/app/teacher/students/[id]/page.tsx",
+        "to": "src/utils/supabase/server.ts",
+        "line": 1
+      },
+      {
+        "from": "src/app/teacher/students/[id]/page.tsx",
+        "to": "src/components/ui/card.tsx",
+        "line": 2
+      },
+      {
+        "from": "src/app/teacher/students/[id]/page.tsx",
+        "to": "src/components/ui/LearningStyleBadge.tsx",
+        "line": 3
+      },
+      {
+        "from": "src/app/teacher/students/[id]/page.tsx",
+        "to": "src/app/teacher/students/[id]/ProfileCharts.tsx",
+        "line": 7
+      },
+      {
+        "from": "src/app/teacher/students/[id]/page.tsx",
+        "to": "src/app/teacher/students/[id]/ReportButton.tsx",
+        "line": 8
+      },
+      {
+        "from": "src/app/teacher/students/[id]/ReportButton.tsx",
+        "to": "src/components/ui/button.tsx",
+        "line": 4
+      },
+      {
+        "from": "src/app/teacher/students/[id]/ReportButton.tsx",
+        "to": "src/components/ui/card.tsx",
+        "line": 5
+      },
+      {
+        "from": "src/app/teacher/students/[id]/ReportButton.tsx",
+        "to": "src/app/teacher/students/[id]/actions.ts",
+        "line": 7
+      },
+      {
+        "from": "src/app/teacher/students/actions.ts",
+        "to": "src/utils/supabase/server.ts",
+        "line": 3
+      },
+      {
+        "from": "src/app/teacher/students/page.tsx",
+        "to": "src/utils/supabase/server.ts",
+        "line": 1
+      },
+      {
+        "from": "src/app/teacher/students/page.tsx",
+        "to": "src/app/teacher/students/actions.ts",
+        "line": 2
+      },
+      {
+        "from": "src/app/teacher/students/page.tsx",
+        "to": "src/components/ui/button.tsx",
+        "line": 3
+      },
+      {
+        "from": "src/app/teacher/students/page.tsx",
+        "to": "src/components/ui/input.tsx",
+        "line": 4
+      },
+      {
+        "from": "src/app/teacher/students/page.tsx",
+        "to": "src/components/ui/label.tsx",
+        "line": 5
+      },
+      {
+        "from": "src/app/teacher/students/page.tsx",
+        "to": "src/components/ui/card.tsx",
+        "line": 6
+      },
+      {
+        "from": "src/app/teacher/students/page.tsx",
+        "to": "src/components/ui/LearningStyleBadge.tsx",
+        "line": 7
+      },
+      {
+        "from": "src/components/onboarding/CompletionScreen.tsx",
+        "to": "src/data/onboardingQuestions.ts",
+        "line": 4
+      },
+      {
+        "from": "src/components/onboarding/CompletionScreen.tsx",
+        "to": "src/hooks/useSoundEffects.ts",
+        "line": 5
+      },
+      {
+        "from": "src/components/onboarding/CompletionScreen.tsx",
+        "to": "src/lib/utils.ts",
+        "line": 6
+      },
+      {
+        "from": "src/components/onboarding/inputs/BinaryChoice.tsx",
+        "to": "src/lib/utils.ts",
+        "line": 4
+      },
+      {
+        "from": "src/components/onboarding/inputs/BinaryChoice.tsx",
+        "to": "src/data/onboardingQuestions.ts",
+        "line": 5
+      },
+      {
+        "from": "src/components/onboarding/inputs/NumberInput.tsx",
+        "to": "src/lib/utils.ts",
+        "line": 4
+      },
+      {
+        "from": "src/components/onboarding/inputs/ScaleChoice.tsx",
+        "to": "src/lib/utils.ts",
+        "line": 4
+      },
+      {
+        "from": "src/components/onboarding/inputs/ScaleChoice.tsx",
+        "to": "src/data/onboardingQuestions.ts",
+        "line": 5
+      },
+      {
+        "from": "src/components/onboarding/OnboardingFlow.tsx",
+        "to": "src/utils/supabase/client.ts",
+        "line": 5
+      },
+      {
+        "from": "src/components/onboarding/OnboardingFlow.tsx",
+        "to": "src/data/onboardingQuestions.ts",
+        "line": 6
+      },
+      {
+        "from": "src/components/onboarding/OnboardingFlow.tsx",
+        "to": "src/hooks/useSoundEffects.ts",
+        "line": 7
+      },
+      {
+        "from": "src/components/onboarding/OnboardingFlow.tsx",
+        "to": "src/components/onboarding/ProgressBar.tsx",
+        "line": 8
+      },
+      {
+        "from": "src/components/onboarding/OnboardingFlow.tsx",
+        "to": "src/components/onboarding/QuestionSlide.tsx",
+        "line": 9
+      },
+      {
+        "from": "src/components/onboarding/OnboardingFlow.tsx",
+        "to": "src/components/onboarding/inputs/NumberInput.tsx",
+        "line": 10
+      },
+      {
+        "from": "src/components/onboarding/OnboardingFlow.tsx",
+        "to": "src/components/onboarding/inputs/BinaryChoice.tsx",
+        "line": 11
+      },
+      {
+        "from": "src/components/onboarding/OnboardingFlow.tsx",
+        "to": "src/components/onboarding/inputs/ScaleChoice.tsx",
+        "line": 12
+      },
+      {
+        "from": "src/components/onboarding/OnboardingFlow.tsx",
+        "to": "src/components/onboarding/CompletionScreen.tsx",
+        "line": 13
+      },
+      {
+        "from": "src/components/onboarding/ProgressBar.tsx",
+        "to": "src/lib/utils.ts",
+        "line": 3
+      },
+      {
+        "from": "src/components/onboarding/QuestionSlide.tsx",
+        "to": "src/lib/utils.ts",
+        "line": 4
+      },
+      {
+        "from": "src/components/suspense/ExamSectionSuspense.tsx",
+        "to": "src/utils/supabase/server.ts",
+        "line": 1
+      },
+      {
+        "from": "src/components/suspense/ExamSectionSuspense.tsx",
+        "to": "src/app/teacher/content/actions.ts",
+        "line": 3
+      },
+      {
+        "from": "src/components/suspense/ExamSectionSuspense.tsx",
+        "to": "src/app/student/subjects/[id]/ExamPanel.tsx",
+        "line": 4
+      },
+      {
+        "from": "src/components/suspense/ExamSectionSuspense.tsx",
+        "to": "src/app/student/subjects/[id]/AdaptiveExamPanel.tsx",
+        "line": 5
+      },
+      {
+        "from": "src/components/suspense/MLInsightsPanelSuspense.tsx",
+        "to": "src/utils/supabase/server.ts",
+        "line": 1
+      },
+      {
+        "from": "src/components/suspense/MLInsightsPanelSuspense.tsx",
+        "to": "src/lib/mlClient.ts",
+        "line": 3
+      },
+      {
+        "from": "src/components/suspense/WelcomeBannerSuspense.tsx",
+        "to": "src/utils/supabase/server.ts",
+        "line": 1
+      },
+      {
+        "from": "src/components/suspense/WelcomeBannerSuspense.tsx",
+        "to": "src/app/student/learning-style/actions.ts",
+        "line": 3
+      },
+      {
+        "from": "src/components/suspense/WelcomeBannerSuspense.tsx",
+        "to": "src/lib/mlClient.ts",
+        "line": 4
+      },
+      {
+        "from": "src/components/suspense/WelcomeBannerSuspense.tsx",
+        "to": "src/components/ui/LearningStyleBadge.tsx",
+        "line": 5
+      },
+      {
+        "from": "src/components/ui/button.tsx",
+        "to": "src/lib/utils.ts",
+        "line": 4
+      },
+      {
+        "from": "src/components/ui/card.tsx",
+        "to": "src/lib/utils.ts",
+        "line": 2
+      },
+      {
+        "from": "src/components/ui/input.tsx",
+        "to": "src/lib/utils.ts",
+        "line": 2
+      },
+      {
+        "from": "src/components/ui/label.tsx",
+        "to": "src/lib/utils.ts",
+        "line": 2
+      },
+      {
+        "from": "src/components/ui/LearningStyleBadge.tsx",
+        "to": "src/lib/naiveBayes.ts",
+        "line": 4
+      },
+      {
+        "from": "src/components/ui/SubmitButton.tsx",
+        "to": "src/components/ui/button.tsx",
+        "line": 5
+      },
+      {
+        "from": "src/proxy.ts",
+        "to": "src/utils/supabase/middleware.ts",
+        "line": 2
+      }
+    ],
+    "resources": [
+      {
+        "kind": "ML",
+        "file": "ml/api/main.py",
+        "line": 15,
+        "label": "torch"
+      },
+      {
+        "kind": "Route",
+        "file": "ml/api/main.py",
+        "line": 161,
+        "label": "GET /health"
+      },
+      {
+        "kind": "Route",
+        "file": "ml/api/main.py",
+        "line": 172,
+        "label": "POST /predict/mastery"
+      },
+      {
+        "kind": "Route",
+        "file": "ml/api/main.py",
+        "line": 225,
+        "label": "POST /predict/learning-style"
+      },
+      {
+        "kind": "Route",
+        "file": "ml/api/main.py",
+        "line": 254,
+        "label": "POST /cluster/students"
+      },
+      {
+        "kind": "ML",
+        "file": "ml/models/clustering.py",
+        "line": 4,
+        "label": "sklearn"
+      },
+      {
+        "kind": "ML",
+        "file": "ml/models/dkt.py",
+        "line": 11,
+        "label": "torch"
+      },
+      {
+        "kind": "ML",
+        "file": "ml/models/style_classifier.py",
+        "line": 5,
+        "label": "sklearn"
+      },
+      {
+        "kind": "ML",
+        "file": "ml/training/train_dkt.py",
+        "line": 17,
+        "label": "torch"
+      },
+      {
+        "kind": "ML",
+        "file": "ml/training/train_dkt.py",
+        "line": 126,
+        "label": "sklearn"
+      }
+    ],
+    "definitions": [
+      {
+        "file": "ml/api/main.py",
+        "line": 60,
+        "name": "load_dkt",
+        "kind": "function"
+      },
+      {
+        "file": "ml/api/main.py",
+        "line": 81,
+        "name": "load_clustering",
+        "kind": "function"
+      },
+      {
+        "file": "ml/api/main.py",
+        "line": 91,
+        "name": "load_style",
+        "kind": "function"
+      },
+      {
+        "file": "ml/api/main.py",
+        "line": 105,
+        "name": "startup",
+        "kind": "function"
+      },
+      {
+        "file": "ml/api/main.py",
+        "line": 122,
+        "name": "Interaction",
+        "kind": "class"
+      },
+      {
+        "file": "ml/api/main.py",
+        "line": 127,
+        "name": "MasteryRequest",
+        "kind": "class"
+      },
+      {
+        "file": "ml/api/main.py",
+        "line": 131,
+        "name": "MasteryResponse",
+        "kind": "class"
+      },
+      {
+        "file": "ml/api/main.py",
+        "line": 138,
+        "name": "HealthResponse",
+        "kind": "class"
+      },
+      {
+        "file": "ml/api/main.py",
+        "line": 144,
+        "name": "StylePredictRequest",
+        "kind": "class"
+      },
+      {
+        "file": "ml/api/main.py",
+        "line": 148,
+        "name": "StylePredictResponse",
+        "kind": "class"
+      },
+      {
+        "file": "ml/api/main.py",
+        "line": 152,
+        "name": "ClusterStudentsRequest",
+        "kind": "class"
+      },
+      {
+        "file": "ml/api/main.py",
+        "line": 155,
+        "name": "ClusterStudentsResponse",
+        "kind": "class"
+      },
+      {
+        "file": "ml/api/main.py",
+        "line": 162,
+        "name": "health",
+        "kind": "function"
+      },
+      {
+        "file": "ml/api/main.py",
+        "line": 173,
+        "name": "predict_mastery",
+        "kind": "function"
+      },
+      {
+        "file": "ml/api/main.py",
+        "line": 226,
+        "name": "predict_learning_style",
+        "kind": "function"
+      },
+      {
+        "file": "ml/api/main.py",
+        "line": 255,
+        "name": "cluster_students",
+        "kind": "function"
+      },
+      {
+        "file": "ml/models/clustering.py",
+        "line": 18,
+        "name": "build_clustering_pipeline",
+        "kind": "function"
+      },
+      {
+        "file": "ml/models/clustering.py",
+        "line": 26,
+        "name": "extract_features",
+        "kind": "function"
+      },
+      {
+        "file": "ml/models/clustering.py",
+        "line": 81,
+        "name": "generate_cluster_labels",
+        "kind": "function"
+      },
+      {
+        "file": "ml/models/clustering.py",
+        "line": 125,
+        "name": "save_model",
+        "kind": "function"
+      },
+      {
+        "file": "ml/models/clustering.py",
+        "line": 133,
+        "name": "load_model",
+        "kind": "function"
+      },
+      {
+        "file": "ml/models/dkt.py",
+        "line": 15,
+        "name": "DKTModel",
+        "kind": "class"
+      },
+      {
+        "file": "ml/models/dkt.py",
+        "line": 69,
+        "name": "encode_interaction",
+        "kind": "function"
+      },
+      {
+        "file": "ml/models/dkt.py",
+        "line": 25,
+        "name": "__init__",
+        "kind": "method"
+      },
+      {
+        "file": "ml/models/dkt.py",
+        "line": 43,
+        "name": "forward",
+        "kind": "method"
+      },
+      {
+        "file": "ml/models/style_classifier.py",
+        "line": 21,
+        "name": "build_style_pipeline",
+        "kind": "function"
+      },
+      {
+        "file": "ml/models/style_classifier.py",
+        "line": 28,
+        "name": "extract_style_features",
+        "kind": "function"
+      },
+      {
+        "file": "ml/models/style_classifier.py",
+        "line": 74,
+        "name": "save_model",
+        "kind": "function"
+      },
+      {
+        "file": "ml/models/style_classifier.py",
+        "line": 82,
+        "name": "load_model",
+        "kind": "function"
+      },
+      {
+        "file": "ml/training/generate_seed_sql_v2.py",
+        "line": 23,
+        "name": "format_sql_str",
+        "kind": "function"
+      },
+      {
+        "file": "ml/training/generate_seed_sql_v2.py",
+        "line": 34,
+        "name": "generate_inserts",
+        "kind": "function"
+      },
+      {
+        "file": "ml/training/train_clustering.py",
+        "line": 11,
+        "name": "load_supabase_client",
+        "kind": "function"
+      },
+      {
+        "file": "ml/training/train_clustering.py",
+        "line": 19,
+        "name": "fetch_data",
+        "kind": "function"
+      },
+      {
+        "file": "ml/training/train_clustering.py",
+        "line": 30,
+        "name": "train_clustering",
+        "kind": "function"
+      },
+      {
+        "file": "ml/training/train_dkt.py",
+        "line": 42,
+        "name": "DKTDataset",
+        "kind": "class"
+      },
+      {
+        "file": "ml/training/train_dkt.py",
+        "line": 89,
+        "name": "load_and_preprocess",
+        "kind": "function"
+      },
+      {
+        "file": "ml/training/train_dkt.py",
+        "line": 124,
+        "name": "compute_auc",
+        "kind": "function"
+      },
+      {
+        "file": "ml/training/train_dkt.py",
+        "line": 154,
+        "name": "train",
+        "kind": "function"
+      },
+      {
+        "file": "ml/training/train_dkt.py",
+        "line": 45,
+        "name": "__init__",
+        "kind": "method"
+      },
+      {
+        "file": "ml/training/train_dkt.py",
+        "line": 49,
+        "name": "__len__",
+        "kind": "method"
+      },
+      {
+        "file": "ml/training/train_dkt.py",
+        "line": 52,
+        "name": "__getitem__",
+        "kind": "method"
+      },
+      {
+        "file": "ml/training/train_style_classifier.py",
+        "line": 11,
+        "name": "derive_ground_truth",
+        "kind": "function"
+      },
+      {
+        "file": "ml/training/train_style_classifier.py",
+        "line": 24,
+        "name": "train_style_classifier",
+        "kind": "function"
+      },
+      {
+        "file": "probe_v2.mjs",
+        "name": "check",
+        "kind": "function",
+        "line": 4
+      },
+      {
+        "file": "probe.mjs",
+        "name": "check",
+        "kind": "function",
+        "line": 6
+      },
+      {
+        "file": "src/app/api/chat/route.ts",
+        "name": "POST",
+        "kind": "function",
+        "line": 4
+      },
+      {
+        "file": "src/app/api/chat/route.ts",
+        "name": "start",
+        "kind": "method",
+        "line": 57
+      },
+      {
+        "file": "src/app/api/transcript/route.ts",
+        "name": "decodeEntities",
+        "kind": "function",
+        "line": 10
+      },
+      {
+        "file": "src/app/api/transcript/route.ts",
+        "name": "parseTranscriptXml",
+        "kind": "function",
+        "line": 18
+      },
+      {
+        "file": "src/app/api/transcript/route.ts",
+        "name": "POST",
+        "kind": "function",
+        "line": 46
+      },
+      {
+        "file": "src/app/layout.tsx",
+        "name": "RootLayout",
+        "kind": "function",
+        "line": 6
+      },
+      {
+        "file": "src/app/login/actions.ts",
+        "name": "login",
+        "kind": "function",
+        "line": 7
+      },
+      {
+        "file": "src/app/login/page.tsx",
+        "name": "LoginPage",
+        "kind": "function",
+        "line": 9
+      },
+      {
+        "file": "src/app/onboarding/layout.tsx",
+        "name": "OnboardingLayout",
+        "kind": "function",
+        "line": 4
+      },
+      {
+        "file": "src/app/onboarding/page.tsx",
+        "name": "OnboardingPage",
+        "kind": "function",
+        "line": 5
+      },
+      {
+        "file": "src/app/page.tsx",
+        "name": "Home",
+        "kind": "function",
+        "line": 8
+      },
+      {
+        "file": "src/app/signup/actions.ts",
+        "name": "signup",
+        "kind": "function",
+        "line": 7
+      },
+      {
+        "file": "src/app/signup/page.tsx",
+        "name": "SignupPage",
+        "kind": "function",
+        "line": 9
+      },
+      {
+        "file": "src/app/student/assignments/page.tsx",
+        "name": "AssignmentsPage",
+        "kind": "function",
+        "line": 10
+      },
+      {
+        "file": "src/app/student/layout.tsx",
+        "name": "StudentLayout",
+        "kind": "function",
+        "line": 8
+      },
+      {
+        "file": "src/app/student/layout.tsx",
+        "name": "signOut",
+        "kind": "function",
+        "line": 26
+      },
+      {
+        "file": "src/app/student/learning-style/actions.ts",
+        "name": "logInteraction",
+        "kind": "function",
+        "line": 8
+      },
+      {
+        "file": "src/app/student/learning-style/actions.ts",
+        "name": "getLearningStyleProfile",
+        "kind": "function",
+        "line": 92
+      },
+      {
+        "file": "src/app/student/learning-style/actions.ts",
+        "name": "getBanditRecommendation",
+        "kind": "function",
+        "line": 137
+      },
+      {
+        "file": "src/app/student/learning-style/actions.ts",
+        "name": "recordBanditReward",
+        "kind": "function",
+        "line": 149
+      },
+      {
+        "file": "src/app/student/loading.tsx",
+        "name": "Loading",
+        "kind": "function",
+        "line": 4
+      },
+      {
+        "file": "src/app/student/page.tsx",
+        "name": "StudentDashboard",
+        "kind": "function",
+        "line": 11
+      },
+      {
+        "file": "src/app/student/subjects/[id]/AdaptiveExamPanel.tsx",
+        "name": "AdaptiveExamPanel",
+        "kind": "function",
+        "line": 25
+      },
+      {
+        "file": "src/app/student/subjects/[id]/AdaptiveExamPanel.tsx",
+        "name": "handleSubmitAnswer",
+        "kind": "function",
+        "line": 75
+      },
+      {
+        "file": "src/app/student/subjects/[id]/ExamPanel.tsx",
+        "name": "ExamPanel",
+        "kind": "function",
+        "line": 19
+      },
+      {
+        "file": "src/app/student/subjects/[id]/ExamPanel.tsx",
+        "name": "handleSelect",
+        "kind": "function",
+        "line": 37
+      },
+      {
+        "file": "src/app/student/subjects/[id]/ExamPanel.tsx",
+        "name": "handleSubmit",
+        "kind": "function",
+        "line": 42
+      },
+      {
+        "file": "src/app/student/subjects/[id]/LessonChat.tsx",
+        "name": "LessonChat",
+        "kind": "function",
+        "line": 11
+      },
+      {
+        "file": "src/app/student/subjects/[id]/LessonChat.tsx",
+        "name": "handleSend",
+        "kind": "function",
+        "line": 33
+      },
+      {
+        "file": "src/app/student/subjects/[id]/LessonChat.tsx",
+        "name": "handleKeyDown",
+        "kind": "function",
+        "line": 94
+      },
+      {
+        "file": "src/app/student/subjects/[id]/LessonTabs.tsx",
+        "name": "LessonTabs",
+        "kind": "function",
+        "line": 13
+      },
+      {
+        "file": "src/app/student/subjects/[id]/LessonTabs.tsx",
+        "name": "handleTabChange",
+        "kind": "function",
+        "line": 43
+      },
+      {
+        "file": "src/app/student/subjects/[id]/LessonTabs.tsx",
+        "name": "handleQuizConfirm",
+        "kind": "function",
+        "line": 71
+      },
+      {
+        "file": "src/app/student/subjects/[id]/LessonTabs.tsx",
+        "name": "handleQuizCancel",
+        "kind": "function",
+        "line": 77
+      },
+      {
+        "file": "src/app/student/subjects/[id]/LessonTabs.tsx",
+        "name": "handleQuizSubmitted",
+        "kind": "function",
+        "line": 81
+      },
+      {
+        "file": "src/app/student/subjects/[id]/LessonTabs.tsx",
+        "name": "handleAudioPlay",
+        "kind": "function",
+        "line": 85
+      },
+      {
+        "file": "src/app/student/subjects/[id]/LessonTabs.tsx",
+        "name": "getEmbedUrl",
+        "kind": "function",
+        "line": 91
+      },
+      {
+        "file": "src/app/student/subjects/[id]/page.tsx",
+        "name": "SubjectViewer",
+        "kind": "function",
+        "line": 14
+      },
+      {
+        "file": "src/app/student/subjects/[id]/QuizPanel.tsx",
+        "name": "QuizPanel",
+        "kind": "function",
+        "line": 27
+      },
+      {
+        "file": "src/app/student/subjects/[id]/QuizPanel.tsx",
+        "name": "handleSelect",
+        "kind": "function",
+        "line": 44
+      },
+      {
+        "file": "src/app/student/subjects/[id]/QuizPanel.tsx",
+        "name": "handleUseHint",
+        "kind": "function",
+        "line": 49
+      },
+      {
+        "file": "src/app/student/subjects/[id]/QuizPanel.tsx",
+        "name": "handleSubmit",
+        "kind": "function",
+        "line": 66
+      },
+      {
+        "file": "src/app/student/todo/page.tsx",
+        "name": "hashLesson",
+        "kind": "function",
+        "line": 13
+      },
+      {
+        "file": "src/app/student/todo/page.tsx",
+        "name": "AdaptiveTodoPage",
+        "kind": "function",
+        "line": 22
+      },
+      {
+        "file": "src/app/teacher/analytics/MasteryHeatmap.tsx",
+        "name": "MasteryHeatmap",
+        "kind": "function",
+        "line": 14
+      },
+      {
+        "file": "src/app/teacher/analytics/MasteryHeatmap.tsx",
+        "name": "handleSort",
+        "kind": "function",
+        "line": 32
+      },
+      {
+        "file": "src/app/teacher/analytics/MasteryHeatmap.tsx",
+        "name": "getColor",
+        "kind": "function",
+        "line": 58
+      },
+      {
+        "file": "src/app/teacher/analytics/page.tsx",
+        "name": "AnalyticsPage",
+        "kind": "function",
+        "line": 11
+      },
+      {
+        "file": "src/app/teacher/analytics/SubjectFilter.tsx",
+        "name": "SubjectFilter",
+        "kind": "function",
+        "line": 7
+      },
+      {
+        "file": "src/app/teacher/content/[subjectId]/page.tsx",
+        "name": "SubjectManagementPage",
+        "kind": "function",
+        "line": 19
+      },
+      {
+        "file": "src/app/teacher/content/actions.ts",
+        "name": "extractVideoId",
+        "kind": "function",
+        "line": 30
+      },
+      {
+        "file": "src/app/teacher/content/actions.ts",
+        "name": "safeJsonParse",
+        "kind": "function",
+        "line": 43
+      },
+      {
+        "file": "src/app/teacher/content/actions.ts",
+        "name": "chunkText",
+        "kind": "function",
+        "line": 62
+      },
+      {
+        "file": "src/app/teacher/content/actions.ts",
+        "name": "generateQuiz",
+        "kind": "function",
+        "line": 68
+      },
+      {
+        "file": "src/app/teacher/content/actions.ts",
+        "name": "createSubject",
+        "kind": "function",
+        "line": 138
+      },
+      {
+        "file": "src/app/teacher/content/actions.ts",
+        "name": "createContent",
+        "kind": "function",
+        "line": 152
+      },
+      {
+        "file": "src/app/teacher/content/actions.ts",
+        "name": "updateSubject",
+        "kind": "function",
+        "line": 168
+      },
+      {
+        "file": "src/app/teacher/content/actions.ts",
+        "name": "deleteSubject",
+        "kind": "function",
+        "line": 182
+      },
+      {
+        "file": "src/app/teacher/content/actions.ts",
+        "name": "updateContent",
+        "kind": "function",
+        "line": 192
+      },
+      {
+        "file": "src/app/teacher/content/actions.ts",
+        "name": "deleteContent",
+        "kind": "function",
+        "line": 207
+      },
+      {
+        "file": "src/app/teacher/content/actions.ts",
+        "name": "ingestYouTubeVideo",
+        "kind": "function",
+        "line": 218
+      },
+      {
+        "file": "src/app/teacher/content/actions.ts",
+        "name": "uncachedFetch",
+        "kind": "function",
+        "line": 233
+      },
+      {
+        "file": "src/app/teacher/content/actions.ts",
+        "name": "submitQuizAttempt",
+        "kind": "function",
+        "line": 454
+      },
+      {
+        "file": "src/app/teacher/content/actions.ts",
+        "name": "submitExamAttempt",
+        "kind": "function",
+        "line": 520
+      },
+      {
+        "file": "src/app/teacher/content/actions.ts",
+        "name": "createExam",
+        "kind": "function",
+        "line": 543
+      },
+      {
+        "file": "src/app/teacher/content/actions.ts",
+        "name": "getNextCATQuestion",
+        "kind": "function",
+        "line": 657
+      },
+      {
+        "file": "src/app/teacher/content/actions.ts",
+        "name": "submitCATAnswer",
+        "kind": "function",
+        "line": 746
+      },
+      {
+        "file": "src/app/teacher/content/page.tsx",
+        "name": "ContentManagement",
+        "kind": "function",
+        "line": 13
+      },
+      {
+        "file": "src/app/teacher/content/quiz-builder/actions.ts",
+        "name": "makeOpenAI",
+        "kind": "function",
+        "line": 6
+      },
+      {
+        "file": "src/app/teacher/content/quiz-builder/actions.ts",
+        "name": "analyzeKnowledgeGaps",
+        "kind": "function",
+        "line": 13
+      },
+      {
+        "file": "src/app/teacher/content/quiz-builder/actions.ts",
+        "name": "suggestDifficulty",
+        "kind": "function",
+        "line": 43
+      },
+      {
+        "file": "src/app/teacher/content/quiz-builder/actions.ts",
+        "name": "generateTargetedQuestions",
+        "kind": "function",
+        "line": 74
+      },
+      {
+        "file": "src/app/teacher/content/quiz-builder/actions.ts",
+        "name": "saveCustomQuiz",
+        "kind": "function",
+        "line": 124
+      },
+      {
+        "file": "src/app/teacher/content/quiz-builder/page.tsx",
+        "name": "QuizBuilderPage",
+        "kind": "function",
+        "line": 7
+      },
+      {
+        "file": "src/app/teacher/content/quiz-builder/QuizBuilderClient.tsx",
+        "name": "QuizBuilderClient",
+        "kind": "function",
+        "line": 25
+      },
+      {
+        "file": "src/app/teacher/content/quiz-builder/QuizBuilderClient.tsx",
+        "name": "loadGaps",
+        "kind": "function",
+        "line": 40
+      },
+      {
+        "file": "src/app/teacher/content/quiz-builder/QuizBuilderClient.tsx",
+        "name": "handleAutoGenerate",
+        "kind": "function",
+        "line": 47
+      },
+      {
+        "file": "src/app/teacher/content/quiz-builder/QuizBuilderClient.tsx",
+        "name": "handleSave",
+        "kind": "function",
+        "line": 61
+      },
+      {
+        "file": "src/app/teacher/content/quiz-builder/QuizBuilderClient.tsx",
+        "name": "updateQuestion",
+        "kind": "function",
+        "line": 77
+      },
+      {
+        "file": "src/app/teacher/content/quiz-builder/QuizBuilderClient.tsx",
+        "name": "removeQuestion",
+        "kind": "function",
+        "line": 83
+      },
+      {
+        "file": "src/app/teacher/content/quiz-builder/QuizBuilderClient.tsx",
+        "name": "addEmptyQuestion",
+        "kind": "function",
+        "line": 87
+      },
+      {
+        "file": "src/app/teacher/content/quiz-builder/QuizBuilderClient.tsx",
+        "name": "handleSuggestDifficulty",
+        "kind": "function",
+        "line": 97
+      },
+      {
+        "file": "src/app/teacher/content/quiz-builder/QuizBuilderClient.tsx",
+        "name": "BookOpenIcon",
+        "kind": "function",
+        "line": 306
+      },
+      {
+        "file": "src/app/teacher/layout.tsx",
+        "name": "TeacherLayout",
+        "kind": "function",
+        "line": 8
+      },
+      {
+        "file": "src/app/teacher/layout.tsx",
+        "name": "signOut",
+        "kind": "function",
+        "line": 22
+      },
+      {
+        "file": "src/app/teacher/page.tsx",
+        "name": "TeacherDashboard",
+        "kind": "function",
+        "line": 10
+      },
+      {
+        "file": "src/app/teacher/students/[id]/actions.ts",
+        "name": "generateProgressReport",
+        "kind": "function",
+        "line": 6
+      },
+      {
+        "file": "src/app/teacher/students/[id]/page.tsx",
+        "name": "StudentProfilePage",
+        "kind": "function",
+        "line": 12
+      },
+      {
+        "file": "src/app/teacher/students/[id]/ProfileCharts.tsx",
+        "name": "QuizTimelineChart",
+        "kind": "function",
+        "line": 9
+      },
+      {
+        "file": "src/app/teacher/students/[id]/ProfileCharts.tsx",
+        "name": "EngagementRadarChart",
+        "kind": "function",
+        "line": 52
+      },
+      {
+        "file": "src/app/teacher/students/[id]/ProfileCharts.tsx",
+        "name": "SubjectComparisonChart",
+        "kind": "function",
+        "line": 81
+      },
+      {
+        "file": "src/app/teacher/students/[id]/ReportButton.tsx",
+        "name": "ReportButton",
+        "kind": "function",
+        "line": 9
+      },
+      {
+        "file": "src/app/teacher/students/[id]/ReportButton.tsx",
+        "name": "handleGenerate",
+        "kind": "function",
+        "line": 15
+      },
+      {
+        "file": "src/app/teacher/students/[id]/ReportButton.tsx",
+        "name": "handleCopy",
+        "kind": "function",
+        "line": 30
+      },
+      {
+        "file": "src/app/teacher/students/actions.ts",
+        "name": "enrollStudent",
+        "kind": "function",
+        "line": 6
+      },
+      {
+        "file": "src/app/teacher/students/actions.ts",
+        "name": "updateMetrics",
+        "kind": "function",
+        "line": 19
+      },
+      {
+        "file": "src/app/teacher/students/page.tsx",
+        "name": "StudentManagement",
+        "kind": "function",
+        "line": 12
+      },
+      {
+        "file": "src/components/onboarding/CompletionScreen.tsx",
+        "name": "Confetti",
+        "kind": "function",
+        "line": 28
+      },
+      {
+        "file": "src/components/onboarding/CompletionScreen.tsx",
+        "name": "CompletionScreen",
+        "kind": "function",
+        "line": 52
+      },
+      {
+        "file": "src/components/onboarding/inputs/BinaryChoice.tsx",
+        "name": "BinaryChoice",
+        "kind": "function",
+        "line": 13
+      },
+      {
+        "file": "src/components/onboarding/inputs/BinaryChoice.tsx",
+        "name": "handleSelect",
+        "kind": "function",
+        "line": 16
+      },
+      {
+        "file": "src/components/onboarding/inputs/NumberInput.tsx",
+        "name": "NumberInput",
+        "kind": "function",
+        "line": 15
+      },
+      {
+        "file": "src/components/onboarding/inputs/NumberInput.tsx",
+        "name": "validate",
+        "kind": "function",
+        "line": 23
+      },
+      {
+        "file": "src/components/onboarding/inputs/NumberInput.tsx",
+        "name": "handleChange",
+        "kind": "function",
+        "line": 30
+      },
+      {
+        "file": "src/components/onboarding/inputs/NumberInput.tsx",
+        "name": "handleKey",
+        "kind": "function",
+        "line": 39
+      },
+      {
+        "file": "src/components/onboarding/inputs/NumberInput.tsx",
+        "name": "step",
+        "kind": "function",
+        "line": 47
+      },
+      {
+        "file": "src/components/onboarding/inputs/ScaleChoice.tsx",
+        "name": "ScaleChoice",
+        "kind": "function",
+        "line": 19
+      },
+      {
+        "file": "src/components/onboarding/inputs/ScaleChoice.tsx",
+        "name": "handleSelect",
+        "kind": "function",
+        "line": 22
+      },
+      {
+        "file": "src/components/onboarding/OnboardingFlow.tsx",
+        "name": "OnboardingFlow",
+        "kind": "function",
+        "line": 20
+      },
+      {
+        "file": "src/components/onboarding/OnboardingFlow.tsx",
+        "name": "handleRestart",
+        "kind": "function",
+        "line": 61
+      },
+      {
+        "file": "src/components/onboarding/OnboardingFlow.tsx",
+        "name": "handleCompleteOnboarding",
+        "kind": "function",
+        "line": 67
+      },
+      {
+        "file": "src/components/onboarding/ProgressBar.tsx",
+        "name": "ProgressBar",
+        "kind": "function",
+        "line": 11
+      },
+      {
+        "file": "src/components/onboarding/QuestionSlide.tsx",
+        "name": "QuestionSlide",
+        "kind": "function",
+        "line": 12
+      },
+      {
+        "file": "src/components/suspense/ExamSectionSuspense.tsx",
+        "name": "ExamSectionSuspense",
+        "kind": "function",
+        "line": 7
+      },
+      {
+        "file": "src/components/suspense/MLInsightsPanelSuspense.tsx",
+        "name": "MLInsightsPanelSuspense",
+        "kind": "function",
+        "line": 5
+      },
+      {
+        "file": "src/components/suspense/MLInsightsPanelSuspense.tsx",
+        "name": "hashLesson",
+        "kind": "function",
+        "line": 26
+      },
+      {
+        "file": "src/components/suspense/WelcomeBannerSuspense.tsx",
+        "name": "WelcomeBannerSuspense",
+        "kind": "function",
+        "line": 7
+      },
+      {
+        "file": "src/components/ui/LearningStyleBadge.tsx",
+        "name": "LearningStyleBadge",
+        "kind": "function",
+        "line": 34
+      },
+      {
+        "file": "src/components/ui/QuizReadyDialog.tsx",
+        "name": "QuizReadyDialog",
+        "kind": "function",
+        "line": 12
+      },
+      {
+        "file": "src/components/ui/QuizReadyDialog.tsx",
+        "name": "handleKeyDown",
+        "kind": "function",
+        "line": 19
+      },
+      {
+        "file": "src/components/ui/SubmitButton.tsx",
+        "name": "SubmitButton",
+        "kind": "function",
+        "line": 7
+      },
+      {
+        "file": "src/hooks/useSoundEffects.ts",
+        "name": "useSoundEffects",
+        "kind": "function",
+        "line": 5
+      },
+      {
+        "file": "src/hooks/useTyping.ts",
+        "name": "useTyping",
+        "kind": "function",
+        "line": 4
+      },
+      {
+        "file": "src/lib/banditEngine.ts",
+        "name": "selectBanditArm",
+        "kind": "function",
+        "line": 10
+      },
+      {
+        "file": "src/lib/irt.ts",
+        "name": "calculateProbability",
+        "kind": "function",
+        "line": 7
+      },
+      {
+        "file": "src/lib/irt.ts",
+        "name": "updateAbility",
+        "kind": "function",
+        "line": 21
+      },
+      {
+        "file": "src/lib/irt.ts",
+        "name": "selectOptimalQuestions",
+        "kind": "function",
+        "line": 50
+      },
+      {
+        "file": "src/lib/irt.ts",
+        "name": "fisherInformation",
+        "kind": "function",
+        "line": 75
+      },
+      {
+        "file": "src/lib/irt.ts",
+        "name": "calculateStandardError",
+        "kind": "function",
+        "line": 85
+      },
+      {
+        "file": "src/lib/irt.ts",
+        "name": "selectNextCATQuestion",
+        "kind": "function",
+        "line": 121
+      },
+      {
+        "file": "src/lib/irt.ts",
+        "name": "getAbilityLabel",
+        "kind": "function",
+        "line": 151
+      },
+      {
+        "file": "src/lib/knowledgeTracing.ts",
+        "name": "updateMastery",
+        "kind": "function",
+        "line": 21
+      },
+      {
+        "file": "src/lib/mlClient.ts",
+        "name": "predictMastery",
+        "kind": "function",
+        "line": 42
+      },
+      {
+        "file": "src/lib/mlClient.ts",
+        "name": "predictLearningStyle",
+        "kind": "function",
+        "line": 68
+      },
+      {
+        "file": "src/lib/mlClient.ts",
+        "name": "clusterStudents",
+        "kind": "function",
+        "line": 95
+      },
+      {
+        "file": "src/lib/mlClient.ts",
+        "name": "checkMLHealth",
+        "kind": "function",
+        "line": 121
+      },
+      {
+        "file": "src/lib/naiveBayes.ts",
+        "name": "updateBayesianProfile",
+        "kind": "function",
+        "line": 40
+      },
+      {
+        "file": "src/lib/naiveBayes.ts",
+        "name": "determineStyleAndConfidence",
+        "kind": "function",
+        "line": 63
+      },
+      {
+        "file": "src/lib/utils.ts",
+        "name": "cn",
+        "kind": "function",
+        "line": 4
+      },
+      {
+        "file": "src/proxy.ts",
+        "name": "proxy",
+        "kind": "function",
+        "line": 4
+      },
+      {
+        "file": "src/utils/supabase/client.ts",
+        "name": "createClient",
+        "kind": "function",
+        "line": 3
+      },
+      {
+        "file": "src/utils/supabase/middleware.ts",
+        "name": "updateSession",
+        "kind": "function",
+        "line": 4
+      },
+      {
+        "file": "src/utils/supabase/middleware.ts",
+        "name": "getAll",
+        "kind": "method",
+        "line": 16
+      },
+      {
+        "file": "src/utils/supabase/middleware.ts",
+        "name": "setAll",
+        "kind": "method",
+        "line": 19
+      },
+      {
+        "file": "src/utils/supabase/server.ts",
+        "name": "createClient",
+        "kind": "function",
+        "line": 4
+      },
+      {
+        "file": "src/utils/supabase/server.ts",
+        "name": "getAll",
+        "kind": "method",
+        "line": 12
+      },
+      {
+        "file": "src/utils/supabase/server.ts",
+        "name": "setAll",
+        "kind": "method",
+        "line": 15
+      },
+      {
+        "file": "test_debug.mjs",
+        "name": "run",
+        "kind": "function",
+        "line": 6
+      }
+    ]
+  },
+  {
+    "name": "mouradd74/repoatlas",
+    "sha": "055afe9a9fc3ee807955cd692b326ebf6982a4d7",
+    "omitted": 0,
+    "files": [
+      "backend/__init__.py",
+      "backend/admin.py",
+      "backend/answers.py",
+      "backend/api.py",
+      "backend/budget.py",
+      "backend/evaluate.py",
+      "backend/migrations/env.py",
+      "backend/migrations/versions/001_index.py",
+      "backend/migrations/versions/002_reuse.py",
+      "backend/policy.py",
+      "backend/queue.py",
+      "backend/retrieval.py",
+      "backend/store.py",
+      "Dockerfile",
+      "docs/backend.md",
+      "docs/retrieval.md",
+      "package.json",
+      "README.md",
+      "requirements.txt",
+      "server/analyze.ts",
+      "server/assistant.ts",
+      "server/github.ts",
+      "server/index.ts",
+      "server/inventory.ts",
+      "server/openrouter.ts",
+      "server/python_index.py",
+      "server/python.ts",
+      "server/resources.ts",
+      "server/scan.ts",
+      "server/search.ts",
+      "src/api.ts",
+      "src/Architecture.tsx",
+      "src/CodeSearch.tsx",
+      "src/evidence.ts",
+      "src/graph.ts",
+      "src/hierarchy.ts",
+      "src/Inventory.tsx",
+      "src/layout.ts",
+      "src/main.tsx",
+      "src/MapView.tsx",
+      "src/metrics.ts",
+      "src/questions.ts",
+      "src/sample.ts",
+      "src/Workspace.tsx",
+      "tests/api.test.ts",
+      "tests/explorer.spec.ts",
+      "tests/graph.test.ts",
+      "tests/hierarchy.test.ts",
+      "tests/inventory.test.ts",
+      "tests/layout.test.ts",
+      "tests/metrics.test.ts",
+      "tests/questions.test.ts",
+      "tests/search.test.ts",
+      "tests/test_backend.py",
+      "tests/thesis.benchmark.ts",
+      "tsconfig.json"
+    ],
+    "edges": [
+      {
+        "from": "backend/admin.py",
+        "to": "backend/store.py",
+        "line": 7
+      },
+      {
+        "from": "backend/admin.py",
+        "to": "backend/answers.py",
+        "line": 41
+      },
+      {
+        "from": "backend/admin.py",
+        "to": "backend/budget.py",
+        "line": 41
+      },
+      {
+        "from": "backend/admin.py",
+        "to": "backend/retrieval.py",
+        "line": 41
+      },
+      {
+        "from": "backend/answers.py",
+        "to": "backend/budget.py",
+        "line": 11
+      },
+      {
+        "from": "backend/answers.py",
+        "to": "backend/policy.py",
+        "line": 11
+      },
+      {
+        "from": "backend/answers.py",
+        "to": "backend/retrieval.py",
+        "line": 11
+      },
+      {
+        "from": "backend/answers.py",
+        "to": "backend/store.py",
+        "line": 12
+      },
+      {
+        "from": "backend/api.py",
+        "to": "backend/answers.py",
+        "line": 17
+      },
+      {
+        "from": "backend/api.py",
+        "to": "backend/budget.py",
+        "line": 17
+      },
+      {
+        "from": "backend/api.py",
+        "to": "backend/policy.py",
+        "line": 17
+      },
+      {
+        "from": "backend/api.py",
+        "to": "backend/queue.py",
+        "line": 18
+      },
+      {
+        "from": "backend/api.py",
+        "to": "backend/store.py",
+        "line": 19
+      },
+      {
+        "from": "backend/budget.py",
+        "to": "backend/store.py",
+        "line": 7
+      },
+      {
+        "from": "backend/evaluate.py",
+        "to": "backend/answers.py",
+        "line": 6
+      },
+      {
+        "from": "backend/evaluate.py",
+        "to": "backend/policy.py",
+        "line": 6
+      },
+      {
+        "from": "backend/evaluate.py",
+        "to": "backend/retrieval.py",
+        "line": 6
+      },
+      {
+        "from": "backend/evaluate.py",
+        "to": "backend/store.py",
+        "line": 7
+      },
+      {
+        "from": "backend/migrations/env.py",
+        "to": "backend/store.py",
+        "line": 3
+      },
+      {
+        "from": "backend/queue.py",
+        "to": "backend/store.py",
+        "line": 10
+      },
+      {
+        "from": "backend/retrieval.py",
+        "to": "backend/policy.py",
+        "line": 10
+      },
+      {
+        "from": "backend/retrieval.py",
+        "to": "backend/store.py",
+        "line": 11
+      },
+      {
+        "from": "server/analyze.ts",
+        "to": "server/resources.ts",
+        "line": 3
+      },
+      {
+        "from": "server/analyze.ts",
+        "to": "src/graph.ts",
+        "line": 4
+      },
+      {
+        "from": "server/assistant.ts",
+        "to": "src/graph.ts",
+        "line": 1
+      },
+      {
+        "from": "server/assistant.ts",
+        "to": "src/evidence.ts",
+        "line": 2
+      },
+      {
+        "from": "server/assistant.ts",
+        "to": "server/openrouter.ts",
+        "line": 3
+      },
+      {
+        "from": "server/github.ts",
+        "to": "server/inventory.ts",
+        "line": 1
+      },
+      {
+        "from": "server/github.ts",
+        "to": "server/python.ts",
+        "line": 2
+      },
+      {
+        "from": "server/github.ts",
+        "to": "src/graph.ts",
+        "line": 3
+      },
+      {
+        "from": "server/github.ts",
+        "to": "server/analyze.ts",
+        "line": 4
+      },
+      {
+        "from": "server/github.ts",
+        "to": "server/search.ts",
+        "line": 5
+      },
+      {
+        "from": "server/index.ts",
+        "to": "server/github.ts",
+        "line": 4
+      },
+      {
+        "from": "server/index.ts",
+        "to": "server/search.ts",
+        "line": 6
+      },
+      {
+        "from": "server/inventory.ts",
+        "to": "src/graph.ts",
+        "line": 1
+      },
+      {
+        "from": "server/python.ts",
+        "to": "src/graph.ts",
+        "line": 3
+      },
+      {
+        "from": "server/resources.ts",
+        "to": "src/graph.ts",
+        "line": 2
+      },
+      {
+        "from": "server/scan.ts",
+        "to": "server/github.ts",
+        "line": 1
+      },
+      {
+        "from": "server/search.ts",
+        "to": "src/evidence.ts",
+        "line": 1
+      },
+      {
+        "from": "src/Architecture.tsx",
+        "to": "src/graph.ts",
+        "line": 1
+      },
+      {
+        "from": "src/Architecture.tsx",
+        "to": "src/hierarchy.ts",
+        "line": 2
+      },
+      {
+        "from": "src/Architecture.tsx",
+        "to": "src/evidence.ts",
+        "line": 3
+      },
+      {
+        "from": "src/CodeSearch.tsx",
+        "to": "src/Workspace.tsx",
+        "line": 1
+      },
+      {
+        "from": "src/CodeSearch.tsx",
+        "to": "src/questions.ts",
+        "line": 3
+      },
+      {
+        "from": "src/CodeSearch.tsx",
+        "to": "src/api.ts",
+        "line": 4
+      },
+      {
+        "from": "src/CodeSearch.tsx",
+        "to": "src/evidence.ts",
+        "line": 5
+      },
+      {
+        "from": "src/CodeSearch.tsx",
+        "to": "src/graph.ts",
+        "line": 6
+      },
+      {
+        "from": "src/evidence.ts",
+        "to": "src/graph.ts",
+        "line": 1
+      },
+      {
+        "from": "src/hierarchy.ts",
+        "to": "src/graph.ts",
+        "line": 1
+      },
+      {
+        "from": "src/hierarchy.ts",
+        "to": "src/metrics.ts",
+        "line": 2
+      },
+      {
+        "from": "src/Inventory.tsx",
+        "to": "src/graph.ts",
+        "line": 2
+      },
+      {
+        "from": "src/layout.ts",
+        "to": "src/graph.ts",
+        "line": 2
+      },
+      {
+        "from": "src/main.tsx",
+        "to": "src/Workspace.tsx",
+        "line": 1
+      },
+      {
+        "from": "src/main.tsx",
+        "to": "src/Inventory.tsx",
+        "line": 2
+      },
+      {
+        "from": "src/main.tsx",
+        "to": "src/Architecture.tsx",
+        "line": 3
+      },
+      {
+        "from": "src/main.tsx",
+        "to": "src/api.ts",
+        "line": 4
+      },
+      {
+        "from": "src/main.tsx",
+        "to": "src/CodeSearch.tsx",
+        "line": 5
+      },
+      {
+        "from": "src/main.tsx",
+        "to": "src/metrics.ts",
+        "line": 8
+      },
+      {
+        "from": "src/main.tsx",
+        "to": "src/graph.ts",
+        "line": 9
+      },
+      {
+        "from": "src/main.tsx",
+        "to": "src/sample.ts",
+        "line": 10
+      },
+      {
+        "from": "src/main.tsx",
+        "to": "src/MapView.tsx",
+        "line": 11
+      },
+      {
+        "from": "src/MapView.tsx",
+        "to": "src/layout.ts",
+        "line": 1
+      },
+      {
+        "from": "src/MapView.tsx",
+        "to": "src/graph.ts",
+        "line": 4
+      },
+      {
+        "from": "src/metrics.ts",
+        "to": "src/graph.ts",
+        "line": 1
+      },
+      {
+        "from": "src/questions.ts",
+        "to": "src/graph.ts",
+        "line": 1
+      },
+      {
+        "from": "src/questions.ts",
+        "to": "src/metrics.ts",
+        "line": 2
+      },
+      {
+        "from": "src/sample.ts",
+        "to": "src/graph.ts",
+        "line": 1
+      },
+      {
+        "from": "tests/api.test.ts",
+        "to": "server/github.ts",
+        "line": 3
+      },
+      {
+        "from": "tests/api.test.ts",
+        "to": "server/assistant.ts",
+        "line": 4
+      },
+      {
+        "from": "tests/api.test.ts",
+        "to": "src/sample.ts",
+        "line": 5
+      },
+      {
+        "from": "tests/graph.test.ts",
+        "to": "server/analyze.ts",
+        "line": 3
+      },
+      {
+        "from": "tests/graph.test.ts",
+        "to": "src/metrics.ts",
+        "line": 4
+      },
+      {
+        "from": "tests/hierarchy.test.ts",
+        "to": "src/sample.ts",
+        "line": 3
+      },
+      {
+        "from": "tests/hierarchy.test.ts",
+        "to": "src/hierarchy.ts",
+        "line": 4
+      },
+      {
+        "from": "tests/hierarchy.test.ts",
+        "to": "src/graph.ts",
+        "line": 5
+      },
+      {
+        "from": "tests/hierarchy.test.ts",
+        "to": "server/analyze.ts",
+        "line": 6
+      },
+      {
+        "from": "tests/inventory.test.ts",
+        "to": "server/inventory.ts",
+        "line": 3
+      },
+      {
+        "from": "tests/inventory.test.ts",
+        "to": "server/python.ts",
+        "line": 4
+      },
+      {
+        "from": "tests/inventory.test.ts",
+        "to": "server/analyze.ts",
+        "line": 49
+      },
+      {
+        "from": "tests/inventory.test.ts",
+        "to": "src/questions.ts",
+        "line": 63
+      },
+      {
+        "from": "tests/inventory.test.ts",
+        "to": "src/sample.ts",
+        "line": 64
+      },
+      {
+        "from": "tests/layout.test.ts",
+        "to": "src/layout.ts",
+        "line": 3
+      },
+      {
+        "from": "tests/layout.test.ts",
+        "to": "src/sample.ts",
+        "line": 4
+      },
+      {
+        "from": "tests/metrics.test.ts",
+        "to": "src/metrics.ts",
+        "line": 3
+      },
+      {
+        "from": "tests/metrics.test.ts",
+        "to": "src/sample.ts",
+        "line": 4
+      },
+      {
+        "from": "tests/questions.test.ts",
+        "to": "src/questions.ts",
+        "line": 3
+      },
+      {
+        "from": "tests/questions.test.ts",
+        "to": "src/sample.ts",
+        "line": 4
+      },
+      {
+        "from": "tests/search.test.ts",
+        "to": "server/search.ts",
+        "line": 3
+      },
+      {
+        "from": "tests/search.test.ts",
+        "to": "src/evidence.ts",
+        "line": 4
+      },
+      {
+        "from": "tests/search.test.ts",
+        "to": "src/sample.ts",
+        "line": 5
+      },
+      {
+        "from": "tests/search.test.ts",
+        "to": "server/assistant.ts",
+        "line": 30
+      },
+      {
+        "from": "tests/test_backend.py",
+        "to": "backend/answers.py",
+        "line": 17
+      },
+      {
+        "from": "tests/test_backend.py",
+        "to": "backend/api.py",
+        "line": 17
+      },
+      {
+        "from": "tests/test_backend.py",
+        "to": "backend/queue.py",
+        "line": 17
+      },
+      {
+        "from": "tests/test_backend.py",
+        "to": "backend/store.py",
+        "line": 17
+      },
+      {
+        "from": "tests/test_backend.py",
+        "to": "backend/admin.py",
+        "line": 158
+      },
+      {
+        "from": "tests/test_backend.py",
+        "to": "backend/policy.py",
+        "line": 190
+      },
+      {
+        "from": "tests/test_backend.py",
+        "to": "backend/retrieval.py",
+        "line": 199
+      },
+      {
+        "from": "tests/test_backend.py",
+        "to": "backend/budget.py",
+        "line": 316
+      },
+      {
+        "from": "tests/thesis.benchmark.ts",
+        "to": "server/github.ts",
+        "line": 2
+      },
+      {
+        "from": "tests/thesis.benchmark.ts",
+        "to": "src/questions.ts",
+        "line": 3
+      }
+    ],
+    "resources": [
+      {
+        "kind": "Route",
+        "file": "backend/api.py",
+        "line": 96,
+        "label": "GET /api/health"
+      },
+      {
+        "kind": "Route",
+        "file": "backend/api.py",
+        "line": 112,
+        "label": "GET /api/jobs/{job}"
+      },
+      {
+        "kind": "Route",
+        "file": "backend/api.py",
+        "line": 125,
+        "label": "POST /api/map"
+      },
+      {
+        "kind": "Route",
+        "file": "backend/api.py",
+        "line": 149,
+        "label": "POST /api/search"
+      },
+      {
+        "kind": "Route",
+        "label": "POST /api/map",
+        "file": "server/index.ts",
+        "line": 26
+      },
+      {
+        "kind": "Route",
+        "label": "POST /api/search",
+        "file": "server/index.ts",
+        "line": 52
+      }
+    ],
+    "definitions": [
+      {
+        "file": "backend/admin.py",
+        "line": 10,
+        "name": "backup",
+        "kind": "function"
+      },
+      {
+        "file": "backend/answers.py",
+        "line": 15,
+        "name": "request",
+        "kind": "function"
+      },
+      {
+        "file": "backend/answers.py",
+        "line": 33,
+        "name": "public",
+        "kind": "function"
+      },
+      {
+        "file": "backend/answers.py",
+        "line": 37,
+        "name": "validate",
+        "kind": "function"
+      },
+      {
+        "file": "backend/answers.py",
+        "line": 66,
+        "name": "generate",
+        "kind": "function"
+      },
+      {
+        "file": "backend/answers.py",
+        "line": 80,
+        "name": "explain",
+        "kind": "function"
+      },
+      {
+        "file": "backend/answers.py",
+        "line": 89,
+        "name": "fingerprint",
+        "kind": "function"
+      },
+      {
+        "file": "backend/api.py",
+        "line": 29,
+        "name": "Scan",
+        "kind": "class"
+      },
+      {
+        "file": "backend/api.py",
+        "line": 34,
+        "name": "Query",
+        "kind": "class"
+      },
+      {
+        "file": "backend/api.py",
+        "line": 43,
+        "name": "guard",
+        "kind": "function"
+      },
+      {
+        "file": "backend/api.py",
+        "line": 63,
+        "name": "limit",
+        "kind": "function"
+      },
+      {
+        "file": "backend/api.py",
+        "line": 80,
+        "name": "get_job",
+        "kind": "function"
+      },
+      {
+        "file": "backend/api.py",
+        "line": 97,
+        "name": "health",
+        "kind": "function"
+      },
+      {
+        "file": "backend/api.py",
+        "line": 113,
+        "name": "status",
+        "kind": "function"
+      },
+      {
+        "file": "backend/api.py",
+        "line": 126,
+        "name": "analyze",
+        "kind": "function"
+      },
+      {
+        "file": "backend/api.py",
+        "line": 150,
+        "name": "find",
+        "kind": "function"
+      },
+      {
+        "file": "backend/budget.py",
+        "line": 10,
+        "name": "Exhausted",
+        "kind": "class"
+      },
+      {
+        "file": "backend/budget.py",
+        "line": 14,
+        "name": "amount",
+        "kind": "function"
+      },
+      {
+        "file": "backend/budget.py",
+        "line": 21,
+        "name": "reserve",
+        "kind": "function"
+      },
+      {
+        "file": "backend/budget.py",
+        "line": 39,
+        "name": "reconcile",
+        "kind": "function"
+      },
+      {
+        "file": "backend/evaluate.py",
+        "line": 28,
+        "name": "evaluate",
+        "kind": "function"
+      },
+      {
+        "file": "backend/migrations/versions/001_index.py",
+        "line": 9,
+        "name": "upgrade",
+        "kind": "function"
+      },
+      {
+        "file": "backend/migrations/versions/001_index.py",
+        "line": 31,
+        "name": "downgrade",
+        "kind": "function"
+      },
+      {
+        "file": "backend/migrations/versions/002_reuse.py",
+        "line": 9,
+        "name": "upgrade",
+        "kind": "function"
+      },
+      {
+        "file": "backend/migrations/versions/002_reuse.py",
+        "line": 16,
+        "name": "downgrade",
+        "kind": "function"
+      },
+      {
+        "file": "backend/policy.py",
+        "line": 18,
+        "name": "unsafe",
+        "kind": "function"
+      },
+      {
+        "file": "backend/policy.py",
+        "line": 24,
+        "name": "eligible",
+        "kind": "function"
+      },
+      {
+        "file": "backend/policy.py",
+        "line": 29,
+        "name": "Route",
+        "kind": "class"
+      },
+      {
+        "file": "backend/policy.py",
+        "line": 34,
+        "name": "classify",
+        "kind": "function"
+      },
+      {
+        "file": "backend/queue.py",
+        "line": 33,
+        "name": "enforce",
+        "kind": "function"
+      },
+      {
+        "file": "backend/queue.py",
+        "line": 48,
+        "name": "fail",
+        "kind": "function"
+      },
+      {
+        "file": "backend/queue.py",
+        "line": 56,
+        "name": "submit",
+        "kind": "function"
+      },
+      {
+        "file": "backend/queue.py",
+        "line": 86,
+        "name": "scan",
+        "kind": "function"
+      },
+      {
+        "file": "backend/retrieval.py",
+        "line": 14,
+        "name": "vector",
+        "kind": "function"
+      },
+      {
+        "file": "backend/retrieval.py",
+        "line": 25,
+        "name": "embedding_model",
+        "kind": "function"
+      },
+      {
+        "file": "backend/retrieval.py",
+        "line": 29,
+        "name": "batch",
+        "kind": "function"
+      },
+      {
+        "file": "backend/retrieval.py",
+        "line": 81,
+        "name": "index",
+        "kind": "function"
+      },
+      {
+        "file": "backend/retrieval.py",
+        "line": 105,
+        "name": "coverage",
+        "kind": "function"
+      },
+      {
+        "file": "backend/retrieval.py",
+        "line": 112,
+        "name": "rank",
+        "kind": "function"
+      },
+      {
+        "file": "backend/store.py",
+        "line": 22,
+        "name": "configure",
+        "kind": "function"
+      },
+      {
+        "file": "backend/store.py",
+        "line": 33,
+        "name": "connection",
+        "kind": "function"
+      },
+      {
+        "file": "backend/store.py",
+        "line": 43,
+        "name": "publish",
+        "kind": "function"
+      },
+      {
+        "file": "backend/store.py",
+        "line": 60,
+        "name": "stem",
+        "kind": "function"
+      },
+      {
+        "file": "backend/store.py",
+        "line": 64,
+        "name": "rerank",
+        "kind": "function"
+      },
+      {
+        "file": "backend/store.py",
+        "line": 93,
+        "name": "search",
+        "kind": "function"
+      },
+      {
+        "file": "backend/store.py",
+        "line": 143,
+        "name": "cleanup",
+        "kind": "function"
+      },
+      {
+        "file": "backend/store.py",
+        "line": 68,
+        "name": "score",
+        "kind": "function"
+      },
+      {
+        "file": "server/python_index.py",
+        "line": 14,
+        "name": "scan",
+        "kind": "function"
+      },
+      {
+        "file": "server/analyze.ts",
+        "name": "resolve",
+        "kind": "function",
+        "line": 16
+      },
+      {
+        "file": "server/analyze.ts",
+        "name": "analyze",
+        "kind": "function",
+        "line": 46
+      },
+      {
+        "file": "server/analyze.ts",
+        "name": "visit",
+        "kind": "function",
+        "line": 74
+      },
+      {
+        "file": "server/assistant.ts",
+        "name": "answer",
+        "kind": "function",
+        "line": 5
+      },
+      {
+        "file": "server/assistant.ts",
+        "name": "rerank",
+        "kind": "function",
+        "line": 13
+      },
+      {
+        "file": "server/assistant.ts",
+        "name": "parseClaims",
+        "kind": "function",
+        "line": 41
+      },
+      {
+        "file": "server/assistant.ts",
+        "name": "explain",
+        "kind": "function",
+        "line": 57
+      },
+      {
+        "file": "server/github.ts",
+        "name": "repository",
+        "kind": "function",
+        "line": 6
+      },
+      {
+        "file": "server/github.ts",
+        "name": "load",
+        "kind": "function",
+        "line": 20
+      },
+      {
+        "file": "server/github.ts",
+        "name": "read",
+        "kind": "function",
+        "line": 26
+      },
+      {
+        "file": "server/github.ts",
+        "name": "worker",
+        "kind": "function",
+        "line": 62
+      },
+      {
+        "file": "server/inventory.ts",
+        "name": "classify",
+        "kind": "function",
+        "line": 4
+      },
+      {
+        "file": "server/inventory.ts",
+        "name": "item",
+        "kind": "function",
+        "line": 5
+      },
+      {
+        "file": "server/inventory.ts",
+        "name": "inventory",
+        "kind": "function",
+        "line": 38
+      },
+      {
+        "file": "server/openrouter.ts",
+        "name": "provider",
+        "kind": "function",
+        "line": 1
+      },
+      {
+        "file": "server/openrouter.ts",
+        "name": "chat",
+        "kind": "function",
+        "line": 20
+      },
+      {
+        "file": "server/python.ts",
+        "name": "pythonIndex",
+        "kind": "function",
+        "line": 6
+      },
+      {
+        "file": "server/resources.ts",
+        "name": "resource",
+        "kind": "function",
+        "line": 4
+      },
+      {
+        "file": "server/resources.ts",
+        "name": "at",
+        "kind": "function",
+        "line": 8
+      },
+      {
+        "file": "server/search.ts",
+        "name": "terms",
+        "kind": "function",
+        "line": 8
+      },
+      {
+        "file": "server/search.ts",
+        "name": "chunks",
+        "kind": "function",
+        "line": 20
+      },
+      {
+        "file": "server/search.ts",
+        "name": "shortlist",
+        "kind": "function",
+        "line": 40
+      },
+      {
+        "file": "src/api.ts",
+        "name": "read",
+        "kind": "function",
+        "line": 1
+      },
+      {
+        "file": "src/api.ts",
+        "name": "post",
+        "kind": "function",
+        "line": 16
+      },
+      {
+        "file": "src/Architecture.tsx",
+        "name": "Hierarchy",
+        "kind": "function",
+        "line": 6
+      },
+      {
+        "file": "src/Architecture.tsx",
+        "name": "Infrastructure",
+        "kind": "function",
+        "line": 120
+      },
+      {
+        "file": "src/CodeSearch.tsx",
+        "name": "CodeSearch",
+        "kind": "function",
+        "line": 17
+      },
+      {
+        "file": "src/CodeSearch.tsx",
+        "name": "run",
+        "kind": "function",
+        "line": 24
+      },
+      {
+        "file": "src/evidence.ts",
+        "name": "permalink",
+        "kind": "function",
+        "line": 21
+      },
+      {
+        "file": "src/hierarchy.ts",
+        "name": "hierarchy",
+        "kind": "function",
+        "line": 5
+      },
+      {
+        "file": "src/hierarchy.ts",
+        "name": "depth",
+        "kind": "function",
+        "line": 18
+      },
+      {
+        "file": "src/Inventory.tsx",
+        "name": "Coverage",
+        "kind": "function",
+        "line": 10
+      },
+      {
+        "file": "src/Inventory.tsx",
+        "name": "Folder",
+        "kind": "function",
+        "line": 47
+      },
+      {
+        "file": "src/Inventory.tsx",
+        "name": "FileTree",
+        "kind": "function",
+        "line": 115
+      },
+      {
+        "file": "src/layout.ts",
+        "name": "folder",
+        "kind": "function",
+        "line": 4
+      },
+      {
+        "file": "src/layout.ts",
+        "name": "layout",
+        "kind": "function",
+        "line": 9
+      },
+      {
+        "file": "src/main.tsx",
+        "name": "Explorer",
+        "kind": "function",
+        "line": 17
+      },
+      {
+        "file": "src/main.tsx",
+        "name": "go",
+        "kind": "function",
+        "line": 23
+      },
+      {
+        "file": "src/main.tsx",
+        "name": "App",
+        "kind": "function",
+        "line": 323
+      },
+      {
+        "file": "src/MapView.tsx",
+        "name": "MapView",
+        "kind": "function",
+        "line": 6
+      },
+      {
+        "file": "src/MapView.tsx",
+        "name": "tick",
+        "kind": "function",
+        "line": 32
+      },
+      {
+        "file": "src/MapView.tsx",
+        "name": "find",
+        "kind": "function",
+        "line": 69
+      },
+      {
+        "file": "src/metrics.ts",
+        "name": "reachable",
+        "kind": "function",
+        "line": 5
+      },
+      {
+        "file": "src/metrics.ts",
+        "name": "metrics",
+        "kind": "function",
+        "line": 12
+      },
+      {
+        "file": "src/metrics.ts",
+        "name": "adjacency",
+        "kind": "function",
+        "line": 13
+      },
+      {
+        "file": "src/questions.ts",
+        "name": "graphFact",
+        "kind": "function",
+        "line": 6
+      },
+      {
+        "file": "src/Workspace.tsx",
+        "name": "Icon",
+        "kind": "function",
+        "line": 13
+      },
+      {
+        "file": "src/Workspace.tsx",
+        "name": "Jump",
+        "kind": "function",
+        "line": 30
+      },
+      {
+        "file": "src/Workspace.tsx",
+        "name": "open",
+        "kind": "function",
+        "line": 42
+      },
+      {
+        "file": "src/Workspace.tsx",
+        "name": "onKey",
+        "kind": "function",
+        "line": 48
+      },
+      {
+        "file": "src/Workspace.tsx",
+        "name": "choose",
+        "kind": "function",
+        "line": 57
+      }
+    ]
+  }
+]

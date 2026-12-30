@@ -47,6 +47,17 @@ export function inventory(entries: Entry[]) {
     groups.get(key)!.push(record);
   }
   // Round robin across languages. A large frontend cannot exhaust the scan first.
+  // Preserve library code when documentation or examples fill a language bucket.
+  const auxiliary = (path: string) =>
+    Number(
+      /(^|\/)(?:[.]\w+|docs?|examples?|tests?|fixtures|benchmarks?|scripts)(\/|$)/i.test(
+        path,
+      ),
+    );
+  if (records.length > 240) {
+    for (const group of groups.values())
+      group.sort((a, b) => auxiliary(a.file.path) - auxiliary(b.file.path));
+  }
   let budget = 6000000;
   const queue: InventoryItem[] = [];
   for (

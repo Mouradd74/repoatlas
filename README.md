@@ -8,6 +8,8 @@
 
 Press **⌘K** or **Ctrl+K** to jump to a file. Use **Direct links only** to focus on its immediate neighbors, then ask a question in the resizable side panel while keeping the graph in view.
 
+[Try the five-step demo](docs/demo.md) · [Explore local request tracing](docs/backend.md#local-operations) · [Inspect paired retrieval results](docs/benchmark.json)
+
 ## Try it locally
 
 No account required. The sample graph works offline after installation. GitHub scans need network access. Both work without an AI key. Use Docker Compose for the API, worker, migrations and Redis.
@@ -49,6 +51,9 @@ For implementation questions such as “How does this project resolve imports?�
 ```mermaid
 flowchart LR
   UI[React + SVG] -->|Repository| API[FastAPI]
+  API -->|Request timings and outcomes| Activity[(SQLite activity)]
+  Activity --> Ops[Insights / Operations]
+  Store -->|Usage ledger| Ops
   API -->|Rate limits and job dispatch| Redis
   Redis --> Worker[Celery]
   Worker -->|Resolve HEAD| GH[GitHub]
@@ -77,7 +82,7 @@ After analyzing RepoAtlas, enter **Where are strongly connected components detec
 
 **Ask** routes implementation, dependency, architecture and debugging questions to one of two chat models. It can send up to twelve candidates for embedding and four retrieved excerpts for chat. The assistant shows when an answer came from local analysis, AI or cache. Full-snapshot embedding is an explicit paid operation.
 
-On eight development questions about a real Python and TypeScript repository, local search retrieved the expected file in the first four excerpts for **8/8 questions**, up from 5/8. [Reproduce the benchmark and inspect routing, spending limits and prompt-injection defenses](docs/retrieval.md).
+Across 23 questions on four pinned public repositories, the expected file appeared within four excerpts for **20/23** reranked searches and **15/23** FTS5 searches. Eight questions were used in development. [Review the misses, baseline and offline replay instructions](docs/retrieval.md#reproduce-the-file-retrieval-evaluation). This measures local retrieval only.
 
 The [citation validator](backend/answers.py) rejects claims with missing or out-of-range source IDs. The app builds links from the scanned revision, path and line range. A valid link confirms the excerpt exists. Read it to verify the model’s interpretation.
 

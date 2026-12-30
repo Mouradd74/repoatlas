@@ -11,3 +11,11 @@
 With the local stack running, `npm run e2e -- --grep Operations` runs the same keyboard flow at 390 and 1440 pixels. The browser tests intercept the metrics endpoint to simulate loading, failure, retry, empty activity and a populated ledger. The following screenshot uses those synthetic values.
 
 ![Simulated Operations view in the existing Insights sidebar](operations-simulated.png)
+
+## Static recruiter demo
+
+Run `npm run build:demo` and `python3 -m http.server 4188 --bind 127.0.0.1 --directory site`. Open [the local preview](http://127.0.0.1:4188/). Choose Thesis and try **Where is predict_mastery?**. Switch to RepoAtlas and find **graphFact**. Inspect dependencies, switch to Infrastructure and follow a commit-pinned source link.
+
+The demo contains graph metadata and symbol locations from two public commits. It has no server, arbitrary repository scanning, usage dashboard, provider credentials or AI calls. A content security policy blocks connections and form posts. Opening a GitHub link navigates to GitHub. The static build reads no env files. Only the site directory is eligible for publication. Browser tests run at 390 and 1440 pixels using `npm run test:demo`.
+
+[Publish static demo](../.github/workflows/demo.yml) is a manual release from main. With GitHub Pages configured for Actions, its build job tests the static site before the separate deployment job receives Pages permissions. Publishing the code or merging a PR does not trigger this workflow.

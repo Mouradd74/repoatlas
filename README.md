@@ -10,6 +10,12 @@ Press **⌘K** or **Ctrl+K** to jump to a file. Use **Direct links only** to foc
 
 [Try the five-step demo](docs/demo.md) · [Explore local request tracing](docs/backend.md#local-operations) · [Inspect paired retrieval results](docs/benchmark.json)
 
+## Measured results
+
+On 110 questions across ten additional repositories, declaration lookup found the expected file in the first four excerpts **104 times**, compared with 96 for the previous ranker and 81 for SQLite FTS5. MRR@4 reached 0.8712. In a separate six-question live pilot the retest answered four of five factual questions correctly and declined one unsupported question. Three factual answers had direct citation support.
+
+[Review the misses, costs and load limits](docs/results.md) · [Run the static demo](docs/demo.md#static-recruiter-demo)
+
 ## Try it locally
 
 No account required. The sample graph works offline after installation. GitHub scans need network access. Both work without an AI key. Use Docker Compose for the API, worker, migrations and Redis.
@@ -58,7 +64,7 @@ flowchart LR
   Redis --> Worker[Celery]
   Worker -->|Resolve HEAD| GH[GitHub]
   GH -->|Pinned files| Parser[TypeScript and Python parsers]
-  Parser -->|Edges with line numbers| Store[(SQLite WAL)]
+  Parser -->|Symbols and edges with line numbers| Store[(SQLite WAL)]
   Store --> API
   Store --> Search[FTS5 and sqlite-vec]
   Search --> UI
@@ -82,7 +88,7 @@ After analyzing RepoAtlas, enter **Where are strongly connected components detec
 
 **Ask** routes implementation, dependency, architecture and debugging questions to one of two chat models. It can send up to twelve candidates for embedding and four retrieved excerpts for chat. The assistant shows when an answer came from local analysis, AI or cache. Full-snapshot embedding is an explicit paid operation.
 
-Across 23 questions on four pinned public repositories, the expected file appeared within four excerpts for **20/23** reranked searches and **15/23** FTS5 searches. Eight questions were used in development. [Review the misses, baseline and offline replay instructions](docs/retrieval.md#reproduce-the-file-retrieval-evaluation). This measures local retrieval only.
+Before adding symbol lookup, across 23 questions on four pinned public repositories, the expected file appeared within four excerpts for **20/23** reranked searches and **15/23** FTS5 searches. Eight questions were used in development. [Review the misses, baseline and offline replay instructions](docs/retrieval.md#reproduce-the-file-retrieval-evaluation). This measures local retrieval only.
 
 The [citation validator](backend/answers.py) rejects claims with missing or out-of-range source IDs. The app builds links from the scanned revision, path and line range. A valid link confirms the excerpt exists. Read it to verify the model’s interpretation.
 

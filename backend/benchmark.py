@@ -46,6 +46,8 @@ def run(args, database):
         raw = snapshot_bytes(name, sha, args)
         snapshot = json.loads(raw)
         graph = snapshot["graph"]
+        if "symbols" not in snapshot:
+            raise RuntimeError("Rescan with the symbol-aware scanner before replay")
         if (
             graph["name"].lower() != name
             or graph["sha"] != sha

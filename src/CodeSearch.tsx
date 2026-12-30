@@ -27,6 +27,26 @@ export function CodeSearch({ graph, id, ai, active, select }: Props) {
     setFact(undefined);
     setPreview(undefined);
     setError("");
+    if (graph.definitions) {
+      const word = query
+        .trim()
+        .replace(/^where is /i, "")
+        .replace(/\?$/, "")
+        .toLowerCase();
+      const defs = graph.definitions.filter(
+        (d) => d.name.toLowerCase() === word,
+      );
+      if (defs.length) {
+        setFact({
+          text: defs
+            .map((d) => d.kind + " " + d.name + " · " + d.file + " L" + d.line)
+            .join(" · "),
+          files: [...new Set(defs.map((d) => d.file))],
+        });
+        select(defs[0].file);
+        return;
+      }
+    }
     if (explain) {
       const local = graphFact(graph, query, file);
       if (local) {
@@ -37,9 +57,11 @@ export function CodeSearch({ graph, id, ai, active, select }: Props) {
       }
       if (!id || !ai) {
         setError(
-          id
-            ? "Set OPENROUTER_KEY and restart for code explanations. Local search still works."
-            : "Analyze a public repository for source questions. The demo supports import counts and cycles.",
+          graph.definitions
+            ? "Try an exact symbol name or one of the graph questions. Free-form AI is disabled in this demo."
+            : id
+              ? "Set OPENROUTER_KEY and restart for code explanations. Local search still works."
+              : "Analyze a public repository for source questions. The demo supports import counts and cycles.",
         );
         return;
       }
@@ -88,7 +110,11 @@ export function CodeSearch({ graph, id, ai, active, select }: Props) {
           }}
           aria-label="Search source"
           disabled={busy}
-          placeholder="Ask about this codebase…"
+          placeholder={
+            graph.definitions
+              ? "Find a symbol or ask about imports…"
+              : "Ask about this codebase…"
+          }
           maxLength={500}
           value={question}
           onKeyDown={(e) => {
@@ -135,6 +161,13 @@ export function CodeSearch({ graph, id, ai, active, select }: Props) {
       {!preview && !fact && !busy && (
         <div className="prompts">
           {[
+            ...(graph.definitions
+              ? [
+                  graph.name.endsWith("thesis")
+                    ? "Where is predict_mastery?"
+                    : "Where is graphFact?",
+                ]
+              : []),
             "Most imported file?",
             "Any cycles?",
             ...(graph.resources?.some((r) => r.kind === "ML")
@@ -151,6 +184,12 @@ export function CodeSearch({ graph, id, ai, active, select }: Props) {
             </button>
           ))}
         </div>
+      )}
+      {graph.definitions && (
+        <small>
+          Pinned snapshot · Graph and symbol lookup run in your browser. AI is
+          off.
+        </small>
       )}
       {ai && !preview && !fact && (
         <small>

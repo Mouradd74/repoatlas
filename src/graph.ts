@@ -1,6 +1,7 @@
 export type Edge = { from: string; to: string; line: number };
 export type Graph = {
   files: string[];
+  definitions?: { file: string; name: string; kind: string; line: number }[];
   edges: Edge[];
   omitted: number;
   name: string;

@@ -29,9 +29,10 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: ATLAS_TEST_REDIS=1 python -m pytest -q tests/test_backend.py
-      - run: ruff check backend tests/test_backend.py
+      - run: ruff check backend evaluation tests/test_backend.py
       - run: docker compose config -q
       - run: npx playwright install --with-deps chromium
+      - run: npm run build:demo && npm run test:demo
       - name: Test the bundled app
         run: |
           npm start &

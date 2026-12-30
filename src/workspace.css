@@ -580,3 +580,24 @@ dialog form {
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
+
+.showcaseBar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  color: var(--muted);
+}
+.showcaseBar button {
+  white-space: nowrap;
+}
+@media (max-width: 445px) {
+  .showcaseBar {
+    gap: 7px;
+    font-size: 12px;
+    justify-content: space-between;
+  }
+  .showcaseBar button {
+    padding: 7px;
+  }
+}

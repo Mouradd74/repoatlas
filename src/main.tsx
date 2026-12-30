@@ -1,3 +1,4 @@
+import { Operations } from "./Operations";
 import { Icon, Jump } from "./Workspace";
 import { FileTree, Coverage } from "./Inventory";
 import { Hierarchy, Infrastructure } from "./Architecture";
@@ -176,6 +177,7 @@ function Explorer(session: Session) {
             </>
           ) : (
             <>
+              <Operations />
               <h3>Most imported</h3>
               <p>Direct importers per file</p>
               {ranked.length === 0 && <p>No internal imports found.</p>}

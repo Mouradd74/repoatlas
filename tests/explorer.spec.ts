@@ -225,3 +225,97 @@ test("file finder and focus mode keep the chosen module visible", async ({
   await page.getByRole("button", { name: "Focus diagram" }).click();
   await expect(page.locator(".rail")).toBeVisible();
 });
+
+for (const width of [390, 1440]) {
+  test(
+    "Operations keyboard, recovery and narrow layout at " + width,
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 850 });
+      let attempt = 0;
+      let resume!: () => void;
+      const hold = new Promise<void>((resolve) => {
+        resume = resolve;
+      });
+      await page.route("**/api/operations", async (route) => {
+        attempt++;
+        if (attempt === 1) {
+          await hold;
+          return route.fulfill({ status: 503, body: "Unavailable" });
+        }
+        const sample = { count: 0, p50: null, p95: null };
+        const filled = attempt > 2;
+        return route.fulfill({
+          json: {
+            search: filled ? { count: 2, p50: 12, p95: 1400 } : sample,
+            scan: sample,
+            asks: 2,
+            fallbacks: 1,
+            retries: 1,
+            lexical: 0,
+            outcomes: { ai: 2 },
+            budget: {
+              total: 0.13,
+              reported: 0.08,
+              held: 0.05,
+              legacy: 0,
+              tokens: 12345,
+              calls: 4,
+              limit: 1,
+              missing_tokens: 1,
+            },
+            recent: filled
+              ? [
+                  {
+                    id: "e".repeat(32),
+                    created: 1700000000,
+                    operation: "search",
+                    outcome: "ai",
+                    status: 200,
+                    duration: 1400,
+                    lookup: 3,
+                    embeddings: 400,
+                    chat: 980,
+                    attempts: 2,
+                  },
+                ]
+              : [],
+          },
+        });
+      });
+      await page.goto("http://127.0.0.1:4173");
+      await page.getByRole("button", { name: "Insights" }).press("Enter");
+      const panel = page.locator(".ops");
+      await panel.locator(":scope > summary").press("Space");
+      await expect(panel.getByRole("status")).toHaveText("Loading activity…");
+      resume();
+      await expect(panel.getByRole("alert")).toContainText(
+        "Activity unavailable",
+      );
+      await page.keyboard.press("Tab");
+      await expect(panel.getByRole("button", { name: "Retry" })).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(panel).toContainText("No requests yet");
+      await panel.getByRole("button", { name: "Refresh" }).press("Enter");
+      await expect(panel).toContainText("1.40 s");
+      await expect(panel).toContainText("$0.0500");
+      await panel.locator("details summary").press("Enter");
+      await expect(panel.locator("code")).toBeVisible();
+      expect(
+        await panel.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+      ).toBeTruthy();
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBeTruthy();
+      if (process.env.OPS_SHOT) {
+        await panel.evaluate((el) => {
+          el.parentElement!.scrollTop = 0;
+        });
+        await page
+          .locator(".explorer")
+          .screenshot({ path: process.env.OPS_SHOT + width + ".png" });
+      }
+    },
+  );
+}

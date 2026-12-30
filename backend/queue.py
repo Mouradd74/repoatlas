@@ -82,6 +82,18 @@ def submit(repo, refresh=False):
     return job
 
 
+def scan_source(repo):
+    proc = subprocess.run(
+        ["node", "--import", "tsx", "server/scan.ts", repo],
+        cwd=ROOT,
+        env={"PATH": os.environ["PATH"]},
+        capture_output=True,
+        timeout=110,
+        check=True,
+    )
+    return json.loads(proc.stdout)
+
+
 @celery.task
 def scan(job):
     with connection(True) as db:
@@ -93,15 +105,7 @@ def scan(job):
         return
     repo = row["repo"]
     try:
-        proc = subprocess.run(
-            ["node", "--import", "tsx", "server/scan.ts", repo],
-            cwd=ROOT,
-            env={"PATH": os.environ["PATH"]},
-            capture_output=True,
-            timeout=110,
-            check=True,
-        )
-        snapshot = json.loads(proc.stdout)
+        snapshot = scan_source(repo)
         publish(job, snapshot)
     except Exception:
         fail(job)

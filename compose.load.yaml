@@ -1,0 +1,25 @@
+name: repoatlas-load
+services:
+  broker:
+    image: redis:7.4-alpine
+    command: redis-server --save "" --appendonly no
+    tmpfs: [/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 1s
+      timeout: 2s
+      retries: 12
+  exercise:
+    build: .
+    environment:
+      REDIS_URL: redis://broker:6379/0
+      ATLAS_DB: /tmp/load.sqlite
+      OPENROUTER_KEY: ""
+      ATLAS_DAILY_USD: "0"
+    depends_on:
+      broker:
+        condition: service_healthy
+    command: python -m backend.loadtest
+networks:
+  default:
+    internal: true

@@ -3,6 +3,7 @@
 import logging
 import math
 import time
+import threading
 from collections import Counter
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -61,7 +62,16 @@ def timed(stage):
         )
 
 
+_writer = threading.Lock()
+
+
 def save(trace, status, duration):
+    # Serialize this process's writes before competing for the SQLite writer.
+    with _writer:
+        _persist(trace, status, duration)
+
+
+def _persist(trace, status, duration):
     now = time.time()
     with connection() as db:
         db.execute("PRAGMA busy_timeout=75")

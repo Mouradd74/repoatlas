@@ -1,0 +1,492 @@
+{
+  "pallets/flask": [
+    "49943b5a94413a530761350f04e896f76e8d620e",
+    [
+      [
+        "Where does full_dispatch_request run the request lifecycle?",
+        "src/flask/app.py"
+      ],
+      [
+        "How does RequestContext push a request?",
+        "src/flask/ctx.py"
+      ],
+      [
+        "Which file defines FlaskClient?",
+        "src/flask/testing.py"
+      ],
+      [
+        "Where are environment variables loaded into configuration?",
+        "src/flask/config.py"
+      ],
+      [
+        "How does SecureCookieSessionInterface save cookies?",
+        "src/flask/sessions.py"
+      ],
+      [
+        "Who renders templates with an application context?",
+        "src/flask/templating.py"
+      ],
+      [
+        "Where does FlaskGroup register CLI commands?",
+        "src/flask/cli.py"
+      ],
+      [
+        "Where is DefaultJSONProvider defined?",
+        "src/flask/json/provider.py"
+      ],
+      [
+        "Which helper sends a file from a directory?",
+        "src/flask/helpers.py"
+      ],
+      [
+        "Where is the Flask Blueprint subclass defined?",
+        "src/flask/blueprints.py"
+      ],
+      [
+        "Where are request lifecycle signals created?",
+        "src/flask/signals.py"
+      ]
+    ]
+  ],
+  "encode/httpx": [
+    "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+    [
+      [
+        "Where does AsyncClient send a request?",
+        "httpx/_client.py"
+      ],
+      [
+        "Where are response headers and cookies represented?",
+        "httpx/_models.py"
+      ],
+      [
+        "Which class parses URL query parameters?",
+        "httpx/_urls.py"
+      ],
+      [
+        "How does DigestAuth handle authentication challenges?",
+        "httpx/_auth.py"
+      ],
+      [
+        "Where is the Timeout class defined?",
+        "httpx/_config.py"
+      ],
+      [
+        "Where does ASGITransport call the application?",
+        "httpx/_transports/asgi.py"
+      ],
+      [
+        "How are mock transport handlers invoked?",
+        "httpx/_transports/mock.py"
+      ],
+      [
+        "Where are httpcore exceptions mapped?",
+        "httpx/_transports/default.py"
+      ],
+      [
+        "Where is GZipDecoder implemented?",
+        "httpx/_decoders.py"
+      ],
+      [
+        "Which file encodes multipart form data?",
+        "httpx/_multipart.py"
+      ],
+      [
+        "Where is ConnectTimeout declared?",
+        "httpx/_exceptions.py"
+      ]
+    ]
+  ],
+  "pallets/jinja": [
+    "b09c8735acaa4c2672efd24a254c417c161c0ded",
+    [
+      [
+        "Which module defines the Environment class?",
+        "src/jinja2/environment.py"
+      ],
+      [
+        "Where does Lexer tokenize a template?",
+        "src/jinja2/lexer.py"
+      ],
+      [
+        "How are for loops parsed?",
+        "src/jinja2/parser.py"
+      ],
+      [
+        "Where does CodeGenerator generate Python source?",
+        "src/jinja2/compiler.py"
+      ],
+      [
+        "What file represents undefined template values?",
+        "src/jinja2/runtime.py"
+      ],
+      [
+        "Where is do_sort implemented?",
+        "src/jinja2/filters.py"
+      ],
+      [
+        "How does FileSystemLoader find template files?",
+        "src/jinja2/loaders.py"
+      ],
+      [
+        "Where is FileSystemBytecodeCache defined?",
+        "src/jinja2/bccache.py"
+      ],
+      [
+        "Where does SandboxedEnvironment check safe attributes?",
+        "src/jinja2/sandbox.py"
+      ],
+      [
+        "How can undeclared template variables be found?",
+        "src/jinja2/meta.py"
+      ],
+      [
+        "Where is NodeVisitor defined?",
+        "src/jinja2/visitor.py"
+      ]
+    ]
+  ],
+  "textualize/rich": [
+    "7d1483398facc2a90e7dd247cf5a355980fb2d97",
+    [
+      [
+        "Where is the Console class implemented?",
+        "rich/console.py"
+      ],
+      [
+        "How are rows added to a Table?",
+        "rich/table.py"
+      ],
+      [
+        "Which file renders Markdown blocks?",
+        "rich/markdown.py"
+      ],
+      [
+        "Where is ProgressColumn defined?",
+        "rich/progress.py"
+      ],
+      [
+        "How does Live refresh the display?",
+        "rich/live.py"
+      ],
+      [
+        "Where is a Panel rendered with borders?",
+        "rich/panel.py"
+      ],
+      [
+        "Which module formats Python exception tracebacks?",
+        "rich/traceback.py"
+      ],
+      [
+        "Where is Syntax highlighting implemented?",
+        "rich/syntax.py"
+      ],
+      [
+        "How are styles applied to Text spans?",
+        "rich/text.py"
+      ],
+      [
+        "Where are tree branches added?",
+        "rich/tree.py"
+      ],
+      [
+        "How does Confirm parse user input?",
+        "rich/prompt.py"
+      ]
+    ]
+  ],
+  "pydantic/pydantic": [
+    "46d5cfee040fbf054d1cf761dc834b7c70bcdfbb",
+    [
+      [
+        "Where is BaseModel defined?",
+        "pydantic/main.py"
+      ],
+      [
+        "Where is FieldInfo constructed?",
+        "pydantic/fields.py"
+      ],
+      [
+        "How does TypeAdapter validate Python values?",
+        "pydantic/type_adapter.py"
+      ],
+      [
+        "Which module generates JSON schemas?",
+        "pydantic/json_schema.py"
+      ],
+      [
+        "Where is EmailStr validated?",
+        "pydantic/networks.py"
+      ],
+      [
+        "How are standard dataclasses integrated with validation?",
+        "pydantic/dataclasses.py"
+      ],
+      [
+        "Where is field_validator defined?",
+        "pydantic/functional_validators.py"
+      ],
+      [
+        "How does field_serializer register custom serializers?",
+        "pydantic/functional_serializers.py"
+      ],
+      [
+        "What defines AliasChoices?",
+        "pydantic/aliases.py"
+      ],
+      [
+        "Where is PydanticUserError implemented?",
+        "pydantic/errors.py"
+      ],
+      [
+        "Where does RootModel inherit from BaseModel?",
+        "pydantic/root_model.py"
+      ]
+    ]
+  ],
+  "expressjs/express": [
+    "2b40687138943154feb41dbf378b3c795db54c72",
+    [
+      [
+        "Where are application settings configured?",
+        "lib/application.js"
+      ],
+      [
+        "How is the request hostname determined?",
+        "lib/request.js"
+      ],
+      [
+        "Where does res.json send a response?",
+        "lib/response.js"
+      ],
+      [
+        "Which module implements compileTrust?",
+        "lib/utils.js"
+      ],
+      [
+        "Where does createApplication initialize Express?",
+        "lib/express.js"
+      ],
+      [
+        "How are accepted languages negotiated?",
+        "lib/request.js"
+      ],
+      [
+        "Where does sendFile stream files?",
+        "lib/response.js"
+      ],
+      [
+        "Where does listen create an HTTP server?",
+        "lib/application.js"
+      ],
+      [
+        "How does View look up a template?",
+        "lib/view.js"
+      ],
+      [
+        "Where is compileQueryParser defined?",
+        "lib/utils.js"
+      ],
+      [
+        "Where are redirect responses assembled?",
+        "lib/response.js"
+      ]
+    ]
+  ],
+  "axios/axios": [
+    "e9c14fc86c19d0ae803f6b4f0cb318e6c94b1787",
+    [
+      [
+        "How does Axios assemble its interceptor chain?",
+        "lib/core/Axios.js"
+      ],
+      [
+        "Where is InterceptorManager defined?",
+        "lib/core/InterceptorManager.js"
+      ],
+      [
+        "Which adapter uses XMLHttpRequest?",
+        "lib/adapters/xhr.js"
+      ],
+      [
+        "Where are Node HTTP redirects handled?",
+        "lib/adapters/http.js"
+      ],
+      [
+        "How are two request configurations merged?",
+        "lib/core/mergeConfig.js"
+      ],
+      [
+        "Where does dispatchRequest transform response data?",
+        "lib/core/dispatchRequest.js"
+      ],
+      [
+        "How does CancelToken notify listeners?",
+        "lib/cancel/CancelToken.js"
+      ],
+      [
+        "Which file implements buildURL?",
+        "lib/helpers/buildURL.js"
+      ],
+      [
+        "Where are AxiosError codes declared?",
+        "lib/core/AxiosError.js"
+      ],
+      [
+        "Where is an object converted into FormData?",
+        "lib/helpers/toFormData.js"
+      ],
+      [
+        "How does settle reject unsuccessful responses?",
+        "lib/core/settle.js"
+      ]
+    ]
+  ],
+  "sindresorhus/ky": [
+    "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+    [
+      [
+        "Where does Ky manage request retries?",
+        "source/core/Ky.ts"
+      ],
+      [
+        "How is the default ky instance exported?",
+        "source/index.ts"
+      ],
+      [
+        "Where is HTTPError defined?",
+        "source/errors/HTTPError.ts"
+      ],
+      [
+        "What file represents a timed out request?",
+        "source/errors/TimeoutError.ts"
+      ],
+      [
+        "Where does a timer abort a request?",
+        "source/utils/timeout.ts"
+      ],
+      [
+        "Where is deepMerge implemented?",
+        "source/utils/merge.ts"
+      ],
+      [
+        "How are retry options normalized?",
+        "source/utils/normalize.ts"
+      ],
+      [
+        "Where are request option types declared?",
+        "source/types/options.ts"
+      ],
+      [
+        "Which module defines hook types?",
+        "source/types/hooks.ts"
+      ],
+      [
+        "Where do beforeRequest hooks run?",
+        "source/core/Ky.ts"
+      ],
+      [
+        "How are headers merged?",
+        "source/utils/merge.ts"
+      ]
+    ]
+  ],
+  "pmndrs/zustand": [
+    "6fd8b3920fcfeab8d3b977db40e548ff66e5264b",
+    [
+      [
+        "Where does createStore initialize the store state?",
+        "src/vanilla.ts"
+      ],
+      [
+        "How does useStore subscribe React components?",
+        "src/react.ts"
+      ],
+      [
+        "Where does createJSONStorage parse persisted state?",
+        "src/middleware/persist.ts"
+      ],
+      [
+        "Which module connects to Redux DevTools?",
+        "src/middleware/devtools.ts"
+      ],
+      [
+        "Where is subscribeWithSelector implemented?",
+        "src/middleware/subscribeWithSelector.ts"
+      ],
+      [
+        "Where is state updated using produce?",
+        "src/middleware/immer.ts"
+      ],
+      [
+        "How are actions dispatched to a reducer?",
+        "src/middleware/redux.ts"
+      ],
+      [
+        "Where are Map entries compared for shallow equality?",
+        "src/vanilla/shallow.ts"
+      ],
+      [
+        "Where is useShallow implemented?",
+        "src/react/shallow.ts"
+      ],
+      [
+        "What defines createWithEqualityFn?",
+        "src/traditional.ts"
+      ],
+      [
+        "Where does combine merge the initial state?",
+        "src/middleware/combine.ts"
+      ]
+    ]
+  ],
+  "immerjs/immer": [
+    "06364d1444eb72619418154391762dc589c65890",
+    [
+      [
+        "Where is the Immer class defined?",
+        "src/core/immerClass.ts"
+      ],
+      [
+        "Where are proxy object traps implemented?",
+        "src/core/proxy.ts"
+      ],
+      [
+        "How is a draft finalized?",
+        "src/core/finalize.ts"
+      ],
+      [
+        "Where is enterScope defined?",
+        "src/core/scope.ts"
+      ],
+      [
+        "How is a snapshot of the current draft taken?",
+        "src/core/current.ts"
+      ],
+      [
+        "Where are error messages assembled?",
+        "src/utils/errors.ts"
+      ],
+      [
+        "Which module implements isDraftable?",
+        "src/utils/common.ts"
+      ],
+      [
+        "How does enableMapSet install collection support?",
+        "src/plugins/mapset.ts"
+      ],
+      [
+        "Where does enablePatches register a plugin?",
+        "src/plugins/patches.ts"
+      ],
+      [
+        "Where is the public produce function exported?",
+        "src/immer.ts"
+      ],
+      [
+        "Where are plugins registered and retrieved?",
+        "src/utils/plugins.ts"
+      ]
+    ]
+  ]
+}

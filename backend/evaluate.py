@@ -1,7 +1,9 @@
 """Measure file retrieval on a pinned snapshot."""
 
 import argparse
+import json
 import os
+from pathlib import Path
 
 from . import answers, policy, retrieval
 from .store import connection, search
@@ -81,6 +83,10 @@ SUITES = {
 }
 
 
+INDEPENDENT = json.loads(Path(__file__).with_name("independent.json").read_text())
+ALL_SUITES = {**SUITES, **INDEPENDENT}
+
+
 def metrics(ranks):
     if not ranks:
         raise ValueError("Empty evaluation")
@@ -93,10 +99,14 @@ def metrics(ranks):
     }
 
 
-def evaluate(job, hybrid=False, *, baseline=False):
+def evaluate(job, hybrid=False, *, baseline=False, use_symbols=True):
     with connection() as db:
         row = db.execute("SELECT repo,sha FROM jobs WHERE id=?", (job,)).fetchone()
-    if not row or row["repo"] not in SUITES or SUITES[row["repo"]][0] != row["sha"]:
+    if (
+        not row
+        or row["repo"] not in ALL_SUITES
+        or ALL_SUITES[row["repo"]][0] != row["sha"]
+    ):
         raise ValueError("Use a supported pinned scan")
     model = retrieval.embedding_model()
     if hybrid and (
@@ -104,8 +114,14 @@ def evaluate(job, hybrid=False, *, baseline=False):
     ):
         raise ValueError("Configure the API key and index this snapshot first")
     ranks = []
-    for question, expected in SUITES[row["repo"]][1]:
-        parts = search(job, question, "README.md", rerank_hits=not baseline)
+    for question, expected in ALL_SUITES[row["repo"]][1]:
+        parts = search(
+            job,
+            question,
+            "README.md",
+            rerank_hits=not baseline,
+            use_symbols=use_symbols,
+        )
         if hybrid:
             parts = retrieval.rank(
                 job,

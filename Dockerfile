@@ -18,4 +18,4 @@ COPY server server
 COPY src src
 COPY package.json alembic.ini tsconfig.json ./
 USER atlas
-CMD ["python","-m","uvicorn","backend.api:app","--host","0.0.0.0","--port","4173","--no-proxy-headers"]
+CMD ["python","-m","uvicorn","backend.api:app","--host","0.0.0.0","--port","4173","--no-proxy-headers", "--no-access-log"]

@@ -5,7 +5,7 @@
   "scripts": {
     "test": "node --import tsx --test tests/*.test.ts",
     "check": "tsc && prettier --check src server tests",
-    "start": "python3 -m alembic upgrade head && python3 -m uvicorn backend.api:app --host 127.0.0.1 --port 4173 --no-proxy-headers",
+    "start": "python3 -m alembic upgrade head && python3 -m uvicorn backend.api:app --host 127.0.0.1 --port 4173 --no-proxy-headers --no-access-log",
     "build": "vite build",
     "e2e": "playwright test tests/explorer.spec.ts",
     "benchmark": "node --import tsx tests/thesis.benchmark.ts",

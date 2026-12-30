@@ -90,7 +90,7 @@ def rerank(rows, terms):
     return primary[:4] + extra + primary[4:]
 
 
-def search(job, question, file):
+def search(job, question, file, *, rerank_hits=True):
     terms = [
         stem(w)
         for w in re.findall(r"\w+", question)
@@ -126,10 +126,11 @@ def search(job, question, file):
         rows = []
         if query:
             rows = db.execute(
-                f"SELECT {fields} FROM chunks WHERE chunks MATCH ? AND job=? ORDER BY rank LIMIT 96",
+                f"SELECT {fields} FROM chunks WHERE chunks MATCH ? AND job=? ORDER BY rank,rowid LIMIT 96",
                 (query, job),
             ).fetchall()
-            rows = rerank(rows, terms)
+            if rerank_hits:
+                rows = rerank(rows, terms)
         # Include context from the selected file when natural language misses identifiers.
         rows.extend(
             db.execute(

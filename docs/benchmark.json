@@ -1,0 +1,203 @@
+{
+  "sqlite": "3.53.1",
+  "repositories": {
+    "mouradd74/thesis": {
+      "revision": "8bee2106f6cb392fa56e5e071e70462b1c31f6ab",
+      "snapshot_sha256": "730ea76fa14e836f0a3a4129fba92d94939703e704ec95a4cc0b74eb4639a58f",
+      "indexed": 101,
+      "omitted": 1,
+      "fts5": {
+        "cases": 8,
+        "hits@1": 2,
+        "hits@4": 5,
+        "MRR@4": 0.375,
+        "ranks": [
+          1,
+          0,
+          2,
+          0,
+          4,
+          4,
+          1,
+          0
+        ]
+      },
+      "ranked": {
+        "cases": 8,
+        "hits@1": 7,
+        "hits@4": 8,
+        "MRR@4": 0.9062,
+        "ranks": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          4,
+          1,
+          1
+        ]
+      }
+    },
+    "mouradd74/repoatlas": {
+      "revision": "055afe9a9fc3ee807955cd692b326ebf6982a4d7",
+      "snapshot_sha256": "9789cc9d112eeed8397d96929d12c0a73535c53e640303bd6109776b1da25a84",
+      "indexed": 56,
+      "omitted": 0,
+      "fts5": {
+        "cases": 5,
+        "hits@1": 2,
+        "hits@4": 4,
+        "MRR@4": 0.6,
+        "ranks": [
+          2,
+          1,
+          0,
+          1,
+          2
+        ]
+      },
+      "ranked": {
+        "cases": 5,
+        "hits@1": 1,
+        "hits@4": 4,
+        "MRR@4": 0.5,
+        "ranks": [
+          2,
+          1,
+          0,
+          2,
+          2
+        ]
+      }
+    },
+    "pallets/click": {
+      "revision": "fb0a8e1a6283e5267478120a6cc0a01909fff3b0",
+      "snapshot_sha256": "5a0a26d0a9b98d274b508eece4ab0502b89fab68d5692dd3b0aa42dd9e5a3263",
+      "indexed": 200,
+      "omitted": 0,
+      "fts5": {
+        "cases": 5,
+        "hits@1": 1,
+        "hits@4": 2,
+        "MRR@4": 0.3,
+        "ranks": [
+          0,
+          0,
+          1,
+          0,
+          2
+        ]
+      },
+      "ranked": {
+        "cases": 5,
+        "hits@1": 2,
+        "hits@4": 4,
+        "MRR@4": 0.5667,
+        "ranks": [
+          0,
+          1,
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    "psf/requests": {
+      "revision": "c184a0aa7339f34552864ca8adcd1b9b5191e9ea",
+      "snapshot_sha256": "bac22a037754846db9570926fcd97ff03799ed43f50a3cb5dd6f78dc6a658f40",
+      "indexed": 52,
+      "omitted": 0,
+      "fts5": {
+        "cases": 5,
+        "hits@1": 1,
+        "hits@4": 4,
+        "MRR@4": 0.4333,
+        "ranks": [
+          3,
+          3,
+          0,
+          1,
+          2
+        ]
+      },
+      "ranked": {
+        "cases": 5,
+        "hits@1": 2,
+        "hits@4": 4,
+        "MRR@4": 0.5667,
+        "ranks": [
+          3,
+          1,
+          0,
+          1,
+          2
+        ]
+      }
+    }
+  },
+  "total": {
+    "fts5": {
+      "cases": 23,
+      "hits@1": 6,
+      "hits@4": 15,
+      "MRR@4": 0.4203,
+      "ranks": [
+        1,
+        0,
+        2,
+        0,
+        4,
+        4,
+        1,
+        0,
+        2,
+        1,
+        0,
+        1,
+        2,
+        0,
+        0,
+        1,
+        0,
+        2,
+        3,
+        3,
+        0,
+        1,
+        2
+      ]
+    },
+    "ranked": {
+      "cases": 23,
+      "hits@1": 12,
+      "hits@4": 20,
+      "MRR@4": 0.6703,
+      "ranks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        1,
+        1,
+        2,
+        1,
+        0,
+        2,
+        2,
+        0,
+        1,
+        1,
+        2,
+        3,
+        3,
+        1,
+        0,
+        1,
+        2
+      ]
+    }
+  }
+}

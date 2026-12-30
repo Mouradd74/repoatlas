@@ -5,6 +5,7 @@ import sys
 
 sources = json.load(sys.stdin)
 edges, resources, failed = [], [], []
+symbols=[]
 modules = {}
 for path in sorted(sources):
     module = path[:-3].replace("/", ".").removesuffix(".__init__")
@@ -13,9 +14,13 @@ for path in sorted(sources):
 
 def scan(file, body):
     tree = ast.parse(body)
+    methods = {child for parent in ast.walk(tree) if isinstance(parent, ast.ClassDef) for child in parent.body}
     package = file.split("/")[:-1]
     seen = set()
     for node in ast.walk(tree):
+        if isinstance(node,(ast.ClassDef,ast.FunctionDef,ast.AsyncFunctionDef)) and len(node.name)<=160 and len(symbols)<30000:
+            kind="class" if isinstance(node,ast.ClassDef) else "method" if node in methods else "function"
+            symbols.append(dict(file=file,line=node.lineno,name=node.name,kind=kind))
         targets = []
         if isinstance(node, ast.Import):
             targets = [alias.name for alias in node.names]
@@ -52,4 +57,4 @@ for file, body in sources.items():
         scan(file, body)
     except (SyntaxError, ValueError, RecursionError):
         failed.append(file)
-json.dump(dict(edges=edges, resources=resources, failed=failed), sys.stdout)
+json.dump(dict(symbols=symbols,edges=edges, resources=resources, failed=failed), sys.stdout)

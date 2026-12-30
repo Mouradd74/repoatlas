@@ -536,3 +536,48 @@ def test_usage_reservations(services, monkeypatch):
     after = activity.report()["budget"]
     assert after["reported"] == pytest.approx(before["reported"] + 0.004)
     assert after["tokens"] == before["tokens"] + 42 and after["held"] == before["held"]
+
+
+def test_symbol_hits_outside_keyword_window(services):
+    store = services[0]
+    job = uuid4().hex
+    with store.connection(True) as db:
+        db.execute(
+            "INSERT INTO jobs VALUES(?,?,NULL,NULL,'running',?,?)",
+            (job, job, time.time(), time.time()),
+        )
+    parts = [
+        {"path": f"examples/{i}.md", "start": 1, "end": 1, "text": "CacheManager " * 8}
+        for i in range(110)
+    ]
+    parts.extend(
+        [
+            {"path": "lib.py", "start": 1, "end": 8, "text": "import os"},
+            {
+                "path": "lib.py",
+                "start": 9,
+                "end": 11,
+                "text": "class CacheManager: pass",
+            },
+        ]
+    )
+    store.publish(
+        job,
+        {
+            "graph": {"sha": "abc"},
+            "parts": parts,
+            "symbols": [
+                {"file": "lib.py", "kind": "class", "name": "CacheManager", "line": 9}
+            ],
+        },
+    )
+    assert (
+        store.search(job, "CacheManager", "lib.py", use_symbols=False)[0]["path"]
+        != "lib.py"
+    )
+    result = store.search(job, "CacheManager", "lib.py")[0]
+    assert result["path"] == "lib.py" and result["start"] == 9
+    assert not store.search("different", "CacheManager", "lib.py")
+    with store.connection(True) as db:
+        db.execute("DELETE FROM jobs WHERE id=?", (job,))
+        assert not db.execute("SELECT 1 FROM symbols WHERE job=?", (job,)).fetchone()

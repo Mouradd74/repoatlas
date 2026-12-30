@@ -32,7 +32,8 @@ def reserve(model, embedding):
         if not hold or spent + hold > cap + 1e-10:
             raise Exhausted()
         return db.execute(
-            "INSERT INTO usage VALUES(?,?,NULL,?)", (now, model, hold)
+            "INSERT INTO usage(created,model,tokens,cost,accounting) VALUES(?,?,NULL,?,'held')",
+            (now, model, hold),
         ).lastrowid
 
 
@@ -46,6 +47,6 @@ def reconcile(ticket, usage):
         cost = None
     with connection(True) as db:
         db.execute(
-            "UPDATE usage SET tokens=?,cost=coalesce(?,cost) WHERE rowid=?",
-            (tokens, cost, ticket),
+            "UPDATE usage SET tokens=?,cost=coalesce(?,cost),accounting=? WHERE rowid=?",
+            (tokens, cost, "reported" if cost is not None else "held", ticket),
         )

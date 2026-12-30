@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 from redis import RedisError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import answers, budget, policy
+from . import activity, answers, budget, policy
 from .queue import cache, enforce, submit
 from .store import ROOT, connection, search
 
@@ -58,6 +58,14 @@ async def guard(req: Request, next_call):
     if req.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store"
     return response
+
+
+app.middleware("http")(activity.observe)
+
+
+@app.get("/api/operations")
+def operations():
+    return activity.report()
 
 
 def limit(req, kind, maximum, window):
@@ -140,8 +148,8 @@ def analyze(body: Scan, request: Request):
         raise HTTPException(
             429, "Scan queue is full.", headers={"Retry-After": "15"}
         ) from None
-    except Exception:
-        logger.exception("Unable to schedule scan")
+    except Exception:  # noqa: BLE001 - avoid logging queue exception payloads
+        logger.warning("Unable to schedule scan")
         raise HTTPException(503, "Could not schedule the scan.") from None
     return status(job)
 
@@ -158,13 +166,16 @@ def find(body: Query, request: Request):
     query = body.question
     if re.search(r"\b(it|this|that|they|those)\b", query, re.IGNORECASE):
         query += " " + body.previous
-    parts = search(body.id, query, body.file)
+    with activity.timed("lookup"):
+        parts = search(body.id, query, body.file)
     local = {"matches": answers.public(parts), "source": "local"}
     if not body.explain or not parts:
+        activity.mark("local")
         return local
     if any(
         policy.unsafe(v) for v in (body.question, body.previous, body.file)
     ) or not any(policy.eligible(p) for p in parts):
+        activity.mark("blocked")
         return {
             **local,
             "notice": "Safety check blocked AI processing. Showing local results.",
@@ -172,10 +183,13 @@ def find(body: Query, request: Request):
     if online and os.getenv("OPENROUTER_KEY"):
         limit(request, "ai", 15, 3600)
         try:
-            return answers.explain(
+            result = answers.explain(
                 body.id, parts, graph, body.question, body.file, body.previous
             )
+            activity.mark("cache" if result.get("source") == "cache" else "ai")
+            return result
         except budget.Exhausted:
+            activity.mark("budget")
             return {
                 **local,
                 "notice": "Daily AI budget reached. Showing local results.",
@@ -190,6 +204,7 @@ def find(body: Query, request: Request):
             sqlite3.Error,
         ) as exc:
             logger.warning("AI fallback: %s", type(exc).__name__)
+    activity.mark("local_fallback")
     return {**local, "notice": "AI unavailable. Showing local results instead."}
 
 

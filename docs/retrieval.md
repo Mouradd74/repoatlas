@@ -39,18 +39,32 @@ These checks can miss obfuscated instructions, split secrets or misleading claim
 
 ## Reproduce the file retrieval evaluation
 
-Analyze Mouradd74/thesis at revision 8bee2106f6cb392fa56e5e071e70462b1c31f6ab. The evaluator rejects other snapshots. The first command is local. The second requires indexing and spends credits on query embeddings.
+Use the native Python environment and Node dependencies from [setup](backend.md#native-setup). The paired runner creates a disposable SQLite database and selects one pinned repository at a time. No Redis, provider key or running service is needed. The first command fetches public GitHub files into a fresh local cache. The next uses only that cache. Keep the cache outside version control because it contains source.
 
 ```sh
-docker compose exec api python -m backend.evaluate SCAN_ID
-docker compose exec api python -m backend.evaluate SCAN_ID --hybrid
+cache=$(mktemp -d)
+python -m backend.benchmark --cache "$cache" --check > "$cache/first.json"
+python -m backend.benchmark --cache "$cache" --offline --check > "$cache/replay.json"
+cmp "$cache/first.json" "$cache/replay.json"
 ```
 
-The eight questions in [evaluate.py](../backend/evaluate.py) each have one expected file. A hit means that file appeared within four excerpts. MRR@4 averages the reciprocal of its first rank, with zero for misses.
+See [case definitions](../backend/evaluate.py) and [recorded results](benchmark.json) for commit IDs, snapshot hashes, coverage and ranks in case order. The observed run used Python 3.12.13, SQLite 3.53.1 and Node 26.14.0 on macOS. Replay matched byte for byte. GitHub quotas, parser versions, locale and SQLite versions can affect independent runs. Never reuse an existing cache directory for a fresh download.
 
-| Local search on the same isolated thesis snapshot | Hits at four | MRR at four |
-| --- | --- | --- |
-| Original keyword ranking | 5/8 | 0.292 |
-| Filename, route and diversity scoring | 8/8 | 0.906 |
+## Paired offline results
 
-These are development questions used during tuning. They measure file discovery only. FTS5 corpus statistics may change ranks when more snapshots share the database. Live model quality and hybrid gains remain unmeasured.
+Both arms share stemming, stop words, prefix queries, FTS5 candidates, README.md fallback context and row ID tie breaking. The baseline keeps SQLite FTS5 rank order. The second arm adds filename and route scoring and promotes distinct paths. A hit requires the one labeled file among the first k excerpts. MRR@4 averages the reciprocal of the first matching position with zero for misses. The total weights each question equally. Each cell shows baseline → reranked.
+
+| Repository | Hits@1 | Hits@4 | MRR@4 |
+| --- | ---: | ---: | ---: |
+| thesis, 8 tuning questions | 2 → 7 | 5 → 8 | 0.3750 → 0.9062 |
+| RepoAtlas, 5 | 2 → 1 | 4 → 4 | 0.6000 → 0.5000 |
+| Click, 5 | 1 → 2 | 2 → 4 | 0.3000 → 0.5667 |
+| Requests, 5 | 1 → 2 | 4 → 4 | 0.4333 → 0.5667 |
+| Additional 15 only | 4 → 5 | 10 → 12 | 0.4444 → 0.5444 |
+| All 23 | 6 → 12 | 15 → 20 | 0.4203 → 0.6703 |
+
+Three misses remain in both arms. RepoAtlas intent classification missed backend/policy.py, Click isolation missed src/click/testing.py and Requests digest authentication missed src/requests/auth.py. The worker question dropped from first to second for RepoAtlas. Click help formatting dropped from second to third. The earlier thesis-only baseline used different preprocessing and is not directly comparable.
+
+The sample favors English and Python, includes a mixed TypeScript project, and has only one target per question. Another relevant file can score as a miss. The scanner omitted one thesis file. This does not measure line accuracy, answer quality or live model performance. No paid embeddings or chat were used. Hybrid retrieval, fallback quality and cost under load remain unmeasured. Provider tests simulate responses and errors.
+
+The runner stops on a missing target or incomplete download. The optional check also fails below 50% hits at four on any repository or if reranked aggregate hits fall below FTS5. CI checks the saved report arithmetic and pinned case counts without network downloads. Rerun the paired benchmark separately after changing ranking. A single existing pinned snapshot can also be evaluated with `python -m backend.evaluate SCAN_ID`. The separate hybrid option requires an index and incurs provider charges.

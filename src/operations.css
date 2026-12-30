@@ -1,0 +1,78 @@
+.ops {
+  margin-top: 14px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: #e3eaf3;
+}
+.ops summary {
+  cursor: pointer;
+  padding: 10px 3px;
+  font-weight: 600;
+}
+.ops summary::marker,
+.ops summary:hover,
+.ops button:hover {
+  color: #7ce6cf;
+}
+.ops :is(summary, button):focus-visible {
+  outline: 2px solid #7ce6cf;
+  outline-offset: 1px;
+}
+.ops .opsControls,
+.ops p,
+.ops time {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #adbed2;
+}
+.ops .opsControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+.ops button {
+  font: inherit;
+  color: #7ce6cf;
+  width: auto;
+  padding: 7px 5px;
+}
+.ops button[aria-disabled="true"] {
+  color: #aab6c8;
+  cursor: wait;
+}
+.ops dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 7px;
+  margin: 10px 0;
+  font-size: 12px;
+}
+.ops dt {
+  color: #b6c4d7;
+}
+.ops dd {
+  margin: 0;
+  text-align: right;
+}
+.ops meter {
+  width: 100%;
+  display: block;
+  height: 9px;
+  accent-color: #7ce6cf;
+}
+.ops meter::-webkit-meter-optimum-value {
+  background: #7ce6cf;
+}
+.ops details {
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+}
+.ops code {
+  display: block;
+  color: #a9bbd1;
+  overflow-wrap: anywhere;
+  margin-bottom: 12px;
+}

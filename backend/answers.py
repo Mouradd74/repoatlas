@@ -8,7 +8,7 @@ import sqlite3
 
 import httpx
 
-from . import budget, policy, retrieval
+from . import activity, budget, policy, retrieval
 from .store import connection
 
 
@@ -107,7 +107,8 @@ def explain(job, parts, graph, question, file, previous):
     if cached:
         return {**json.loads(cached[0]), "source": "cache"}
     try:
-        matches = public(retrieval.rank(job, parts, question, embed, request))
+        with activity.timed("embeddings"):
+            matches = public(retrieval.rank(job, parts, question, embed, request))
         mode = "hybrid"
     except (
         ValueError,
@@ -133,7 +134,8 @@ def explain(job, parts, graph, question, file, previous):
         raise ValueError("Context too large")
     for i, model in enumerate(route.models):
         try:
-            claims = generate(model, content, len(matches))
+            with activity.timed("chat"):
+                claims = generate(model, content, len(matches))
         except (ValueError, TypeError, KeyError, IndexError, httpx.HTTPError):
             continue
         result = {

@@ -48,3 +48,16 @@ Redis uses fixed windows. A 429 response includes Retry-After in seconds. Loopba
 Run `python -m backend.admin backup var/checkpoint.sqlite` to create a new SQLite online backup with integrity verification. The command refuses to overwrite an existing file. For recovery, stop the API and worker, copy a verified backup to a fresh path, set ATLAS_DB to that path, run migrations and restart both processes. Use a fresh queue namespace if restoring older data. Avoid copying a live WAL database file directly.
 
 Docker Compose keeps data in named volumes. Use `docker compose down` to stop the stack while retaining data. Keep the database volume on local storage. Multi-host workers are outside this design.
+
+## Local operations
+
+Open **Insights → Operations** or GET `/api/operations` on the FastAPI server. The view covers this installation across all repositories. The memory-only server does not implement it.
+
+- POST requests to `/api/search` and `/api/map` receive a random `X-Request-ID` and `Server-Timing` for app, lookup, embeddings and chat. Each trace is scoped through a context variable. The browser, queued scan work, polling, telemetry write and response transfer are outside the measured interval. Ranking includes local vector work. Chat includes response validation and any retry.
+- Activity covers up to 10,000 requests in the trailing 24 hours. The API returns the ten most recent traces, search and submission counts, and nearest-rank p50 and p95 in milliseconds. Errors and throttled submissions are included. The timestamp is in Unix seconds. API reads, demo interactions and in-browser graph answers create no trace.
+- The AI fallback fraction counts each completed explanation once if it used keyword recovery, attempted a second model, reached the budget limit or fell back to local results. Its denominator covers AI, cache, blocked, budget and local fallback outcomes. Replaying a cached response records no new retry. Model retries and keyword recovery can overlap.
+- The UTC-day ledger includes web and batch calls. Reported costs replace holds. Legacy rows from before migration 003 have unknown reconciliation status. The panel includes them in budget used. Missing token counts remain unknown. The allowance remains an estimate.
+- Activity stores generated IDs, fixed labels, timings, counts, flags and HTTP status only. It excludes bodies, headers, IPs, repository and file names, model output and credentials. Docker and npm startup disable Uvicorn access logs. Keep reverse proxy logging disabled or separately sanitized. Application snapshots, answer caches and the usage ledger have separate retention policies.
+- SQLite prunes old activity on subsequent writes. A short lock timeout can drop a trace without losing the answer. Counts are operational signals, unsuitable for billing. Health checks do not write activity. Keep the service on loopback because the aggregate view has no account boundary.
+
+Back up SQLite before applying the migration. Use the same application version for migrations, worker and API. A 002 database upgrades automatically on Compose startup. Rolling the schema back discards activity and the reconciliation labels.

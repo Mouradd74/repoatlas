@@ -388,3 +388,151 @@ def test_transient_error_retries_other_model(services, snapshot, monkeypatch):
     )
     assert models == ["complex", "simple"] and result["retrieval"] == "keyword"
     assert result["fallback"] and not result["claims"]
+
+
+def test_benchmark_metrics_and_saved_report(services):
+    import json
+
+    from backend.evaluate import SUITES, metrics
+    from backend.store import ROOT
+
+    assert metrics([0, 1, 2, 4]) == {
+        "cases": 4,
+        "hits@1": 1,
+        "hits@4": 3,
+        "MRR@4": 0.4375,
+        "ranks": [0, 1, 2, 4],
+    }
+    report = json.loads((ROOT / "docs/benchmark.json").read_text())
+    assert set(report["repositories"]) == set(SUITES)
+    for mode in ("ranked", "fts5"):
+        combined = []
+        for name, (sha, cases) in SUITES.items():
+            result = report["repositories"][name]
+            assert result["revision"] == sha
+            ranks = result[mode]["ranks"]
+            assert len(ranks) == len(cases) and all(r in range(5) for r in ranks)
+            assert metrics(ranks) == result[mode]
+            combined.extend(ranks)
+        assert metrics(combined) == report["total"][mode]
+
+
+def test_trace_privacy_and_storage_failure(services, snapshot, monkeypatch, caplog):
+    import json
+
+    from backend import activity
+
+    store, _, _, api = services
+    monkeypatch.setattr(api, "enforce", lambda *args: 0)
+    client = TestClient(api.app)
+    secret = "private-canary-746"
+    body = {"id": snapshot, "question": secret, "file": "a.py", "previous": secret}
+    response = client.post("/api/search", json=body, headers={"X-Request-ID": secret})
+    assert response.status_code == 200
+    trace_id = response.headers["X-Request-ID"]
+    assert len(trace_id) == 32 and "lookup;dur=" in response.headers["server-timing"]
+    report = client.get("/api/operations").json()
+    assert report["recent"][0]["id"] == trace_id
+    with store.connection() as db:
+        row = db.execute("SELECT * FROM activity WHERE id=?", (trace_id,)).fetchone()
+    for value in [snapshot, secret, "a.py", "loadCache", "predict mastery"]:
+        assert value not in json.dumps(report) + str(tuple(row)) + caplog.text
+
+    def unavailable(*args):
+        raise RuntimeError(secret)
+
+    monkeypatch.setattr(activity, "save", unavailable)
+    assert client.post("/api/search", json=body).status_code == 200
+    assert secret not in caplog.text
+
+
+def test_simulated_retry_and_cache_metrics(services, snapshot, monkeypatch):
+    _, answers, _, api = services
+    monkeypatch.setattr(api, "enforce", lambda *args: 0)
+    monkeypatch.setenv("OPENROUTER_COMPLEX_MODEL", "test-deep")
+    monkeypatch.setenv("OPENROUTER_MODEL", "test-small")
+
+    def simulated(route, model, **kw):
+        if route == "embeddings":
+            return {
+                "data": [
+                    {"index": i, "embedding": [1, 0]} for i in range(len(kw["input"]))
+                ]
+            }
+        if model == "test-deep":
+            raise httpx.ReadTimeout("offline")
+        return {"choices": [{"message": {"content": '{"claims":[]}'}}]}
+
+    monkeypatch.setattr(answers, "request", simulated)
+    client = TestClient(api.app)
+    before = client.get("/api/operations").json()
+    for _ in range(2):
+        client.post(
+            "/api/search",
+            json={
+                "id": snapshot,
+                "question": "Why does predict fail?",
+                "file": "a.py",
+                "explain": True,
+            },
+        )
+    after = client.get("/api/operations").json()
+    assert after["asks"] == before["asks"] + 2
+    assert after["fallbacks"] == before["fallbacks"] + 1
+    cache, ai = after["recent"][:2]
+    assert cache["outcome"] == "cache" and cache["attempts"] == 0
+    assert ai["attempts"] == 2 and ai["model_retry"] and ai["chat"] > 0
+
+
+def test_trace_isolation_and_retention(services, snapshot, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+
+    from backend import activity
+
+    store, _, _, api = services
+    monkeypatch.setattr(api, "enforce", lambda *args: 0)
+
+    def send(n):
+        with TestClient(api.app) as client:
+            result = client.post(
+                "/api/search",
+                json={"id": snapshot, "file": "a.py", "question": "predict"}
+                if n % 2
+                else {},
+            )
+            return result.headers["x-request-id"], result.status_code
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        sent = dict(pool.map(send, range(6)))
+    assert len(sent) == 6
+    with store.connection(True) as db:
+        for key, status in sent.items():
+            row = db.execute(
+                "SELECT status,outcome FROM activity WHERE id=?", (key,)
+            ).fetchone()
+            assert tuple(row) == (status, "error" if status == 422 else "local")
+        db.execute("UPDATE activity SET created=0 WHERE id=?", (key,))
+    activity.save(activity.Trace("scan"), 200, 5)
+    with store.connection() as db:
+        assert (
+            db.execute("SELECT 1 FROM activity WHERE id=?", (key,)).fetchone() is None
+        )
+    assert activity.latency([{"duration": i} for i in range(1, 21)]) == {
+        "p50": 10,
+        "p95": 19,
+        "count": 20,
+    }
+
+
+def test_usage_reservations(services, monkeypatch):
+    from backend import activity, budget
+
+    monkeypatch.setenv("ATLAS_DAILY_USD", "10")
+    monkeypatch.setenv("ATLAS_CHAT_USD", "0.02")
+    before = activity.report()["budget"]
+    ticket = budget.reserve("simulation", False)
+    assert activity.report()["budget"]["held"] == pytest.approx(before["held"] + 0.02)
+    budget.reconcile(ticket, {"cost": 0.004, "total_tokens": 42})
+    after = activity.report()["budget"]
+    assert after["reported"] == pytest.approx(before["reported"] + 0.004)
+    assert after["tokens"] == before["tokens"] + 42 and after["held"] == before["held"]

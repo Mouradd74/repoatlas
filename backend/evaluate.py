@@ -1,4 +1,4 @@
-"""Measure file retrieval on an existing pinned thesis snapshot."""
+"""Measure file retrieval on a pinned snapshot."""
 
 import argparse
 import os
@@ -25,19 +25,87 @@ CASES = [
 ]
 
 
-def evaluate(job, hybrid=False):
+SUITES = {
+    "mouradd74/thesis": (SHA, CASES),
+    "mouradd74/repoatlas": (
+        "055afe9a9fc3ee807955cd692b326ebf6982a4d7",
+        [
+            ("Where are daily spending reservations reconciled?", "backend/budget.py"),
+            (
+                "How are embedding vectors ranked by cosine distance?",
+                "backend/retrieval.py",
+            ),
+            ("Which module classifies intent and chooses models?", "backend/policy.py"),
+            ("Where does the Celery worker publish scans?", "backend/queue.py"),
+            ("How are citation references validated?", "backend/answers.py"),
+        ],
+    ),
+    "pallets/click": (
+        "fb0a8e1a6283e5267478120a6cc0a01909fff3b0",
+        [
+            (
+                "Where does CliRunner invoke commands in isolation?",
+                "src/click/testing.py",
+            ),
+            (
+                "Which module defines BadParameter exceptions?",
+                "src/click/exceptions.py",
+            ),
+            ("How is the Choice parameter type converted?", "src/click/types.py"),
+            (
+                "Where are shell completion scripts generated?",
+                "src/click/shell_completion.py",
+            ),
+            ("How does HelpFormatter wrap text?", "src/click/formatting.py"),
+        ],
+    ),
+    "psf/requests": (
+        "c184a0aa7339f34552864ca8adcd1b9b5191e9ea",
+        [
+            (
+                "How does SessionRedirectMixin resolve redirects?",
+                "src/requests/sessions.py",
+            ),
+            ("Where are cookie jars merged?", "src/requests/cookies.py"),
+            ("Where is HTTPDigestAuth implemented?", "src/requests/auth.py"),
+            (
+                "How does HTTPAdapter initialize a pool manager?",
+                "src/requests/adapters.py",
+            ),
+            (
+                "Where does PreparedRequest encode multipart files?",
+                "src/requests/models.py",
+            ),
+        ],
+    ),
+}
+
+
+def metrics(ranks):
+    if not ranks:
+        raise ValueError("Empty evaluation")
+    return {
+        "cases": len(ranks),
+        "hits@1": ranks.count(1),
+        "hits@4": sum(bool(r) for r in ranks),
+        "MRR@4": round(sum(1 / r for r in ranks if r) / len(ranks), 4),
+        "ranks": ranks,
+    }
+
+
+def evaluate(job, hybrid=False, *, baseline=False):
     with connection() as db:
         row = db.execute("SELECT repo,sha FROM jobs WHERE id=?", (job,)).fetchone()
-    if not row or tuple(row) != ("mouradd74/thesis", SHA):
-        raise ValueError("Use the pinned thesis scan")
+    if not row or row["repo"] not in SUITES or SUITES[row["repo"]][0] != row["sha"]:
+        raise ValueError("Use a supported pinned scan")
     model = retrieval.embedding_model()
     if hybrid and (
         not os.getenv("OPENROUTER_KEY") or not retrieval.coverage(job, model)
     ):
         raise ValueError("Configure the API key and index this snapshot first")
     ranks = []
-    for question, expected in CASES:
-        parts = search(job, question, "README.md")
+    for question, expected in SUITES[row["repo"]][1]:
+        parts = search(job, question, "README.md", rerank_hits=not baseline)
         if hybrid:
             parts = retrieval.rank(
                 job,
@@ -47,13 +115,8 @@ def evaluate(job, hybrid=False):
                 answers.request,
             )
         rank = next((i for i, p in enumerate(parts[:4], 1) if p["path"] == expected), 0)
-        print(rank or "miss", question, expected)
         ranks.append(rank)
-    return {
-        "hits@4": sum(bool(r) for r in ranks),
-        "cases": len(ranks),
-        "MRR@4": round(sum(1 / r for r in ranks if r) / len(ranks), 3),
-    }
+    return metrics(ranks)
 
 
 if __name__ == "__main__":

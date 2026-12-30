@@ -123,3 +123,32 @@ def rank(job, parts, question, model, request):
     # Keep the nearest semantic hit and the strongest lexical evidence.
     ordered = semantic[:1] + parts[:1] + semantic[1:] + parts[1:]
     return list({p["rowid"]: p for p in ordered}.values())[:4]
+
+
+def declaration_context(job, question, file, matches):
+    """Reserve adjacent evidence for explicit source symbols in the selected file."""
+    from .symbols import identifiers
+
+    explicit = [name for name, weight in identifiers(question).items() if weight == 3]
+    evidence = []
+    with connection() as db:
+        for name in explicit[:2]:
+            definition = db.execute(
+                """SELECT c.rowid FROM symbols s JOIN chunks c ON c.rowid=s.chunk AND c.job=s.job
+                WHERE s.job=? AND s.identifier=? AND c.path=? ORDER BY s.line LIMIT 1""",
+                (job, name, file),
+            ).fetchone()
+            if not definition:
+                continue
+            rows = db.execute(
+                """SELECT path,first AS start,last AS end,body AS text FROM chunks
+                WHERE job=? AND path=? AND rowid>=? ORDER BY rowid LIMIT 2""",
+                (job, file, definition[0]),
+            )
+            for row in rows:
+                if not eligible(row):
+                    break
+                evidence.append(dict(row))
+            if evidence:
+                break
+    return list({(p["path"], p["start"]): p for p in evidence + matches}.values())[:4]

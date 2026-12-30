@@ -44,8 +44,16 @@ def connection(write=False):
 
 def publish(job, snapshot):
     graph = snapshot["graph"]
+    # Truncating a JS string at 900 UTF-16 units can leave half a surrogate pair.
     rows = [
-        (job, s["path"], s["start"], s["end"], s["text"]) for s in snapshot["parts"]
+        (
+            job,
+            s["path"],
+            s["start"],
+            s["end"],
+            re.sub(r"[\ud800-\udfff]", "\ufffd", s["text"]),
+        )
+        for s in snapshot["parts"]
     ]
     payload = json.dumps(graph, separators=(",", ":"))
     with connection(True) as db:

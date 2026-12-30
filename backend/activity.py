@@ -2,8 +2,8 @@
 
 import logging
 import math
-import time
 import threading
+import time
 from collections import Counter
 from contextlib import contextmanager
 from contextvars import ContextVar

@@ -1,7 +1,7 @@
 import { readChangedFiles } from "./changedFiles";
 import { readFile } from "node:fs/promises";
 import type { Graph } from "../src/graph";
-import { compareGraphs, findAffected } from "../src/graphDiff";
+import { reportImpact } from "../src/graphDiff";
 
 async function readGraph(path: string): Promise<Graph> {
   const snapshot = JSON.parse(await readFile(path, "utf8"));
@@ -29,32 +29,7 @@ try {
       changed.push(paths[index]);
     }
   }
-  const diff = compareGraphs(base, head);
-  const changedFiles = [
-    ...new Set([
-      ...changed,
-      ...diff.files.added,
-      ...diff.files.removed,
-      ...diff.dependencies.added.map(({ from }) => from),
-      ...diff.dependencies.removed.map(({ from }) => from),
-    ]),
-  ];
-  const indexed = new Set([...base.files, ...head.files]);
-  console.log(
-    JSON.stringify(
-      {
-        ...diff,
-        impact: {
-          changedFiles,
-          unindexed: changedFiles.filter((file) => !indexed.has(file)),
-          base: findAffected(base, changedFiles),
-          head: findAffected(head, changedFiles),
-        },
-      },
-      null,
-      2,
-    ),
-  );
+  console.log(JSON.stringify(reportImpact(base, head, changed), null, 2));
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   process.exitCode = 1;

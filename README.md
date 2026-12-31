@@ -158,3 +158,13 @@ npm run compare -- base.json head.json --changed-from changed-files.list
 ```
 
 Git separates paths with NUL bytes so filenames containing spaces or newlines stay intact. Rename detection is disabled to capture both sides as an addition and a removal.
+
+### Report impact for a GitHub pull request
+
+With GitHub CLI installed and signed in, run:
+
+```sh
+npm run pr-impact -- https://github.com/Mouradd74/repoatlas/pull/8
+```
+
+The command supports public, same-repository PRs below 300 changed files. It compares the PR head with the merge base and includes both paths for a rename. The report uses the same static coverage limits as a regular scan and prints JSON locally. No model call or GitHub comment is made.

@@ -32,3 +32,27 @@ export function compareGraphs(base: Graph, head: Graph) {
     ),
   };
 }
+
+/** Find indexed importers of changed paths, with a shortest dependency chain. */
+export function findAffected(graph: Graph, changedFiles: readonly string[]) {
+  const importers = new Map<string, Set<string>>();
+  for (const { from, to } of graph.edges) {
+    const callers = importers.get(to) ?? new Set<string>();
+    callers.add(from);
+    importers.set(to, callers);
+  }
+
+  const indexed = new Set(graph.files);
+  const changed = [...new Set(changedFiles)].filter((file) =>
+    indexed.has(file),
+  );
+  const paths = new Map(changed.map((file) => [file, [file]]));
+  for (const [file, path] of paths) {
+    for (const importer of importers.get(file) ?? []) {
+      if (!paths.has(importer)) paths.set(importer, [importer, ...path]);
+    }
+  }
+  return [...paths]
+    .slice(changed.length)
+    .map(([file, path]) => ({ file, hops: path.length - 1, path }));
+}

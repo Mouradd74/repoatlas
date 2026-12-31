@@ -142,4 +142,10 @@ npm run compare -- base.json head.json
 
 The comparison reports added and removed indexed files and imports. Moving an import to a different line leaves the dependency unchanged. The output includes both revisions and their omitted-file counts. A missed file can affect the reported differences, so inspect scan coverage before using them in a PR review. Renames appear as removals and additions. The scanner files contain source excerpts, so keep them local. No OpenRouter key is required.
 
-This is the first part of PR impact analysis. PR lookup and affected-file reports are later work.
+The report also traces reverse imports in both revisions. Each affected file includes one shortest import chain to a change. This preserves callers of a removed file in the base report. The tool infers changes from added or removed files and imports. Pass explicitly edited paths after the snapshot arguments to include changes that leave imports untouched.
+
+```sh
+npm run compare -- base.json head.json src/shared.ts
+```
+
+This is a static estimate of affected files within each scan. PR lookup and automatic changed-file collection are later work.

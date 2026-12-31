@@ -149,3 +149,12 @@ npm run compare -- base.json head.json src/shared.ts
 ```
 
 This is a static estimate of affected files within each scan. PR lookup and automatic changed-file collection are later work.
+
+When you have the commits locally, pass a Git change list to include edits that keep the same imports. Run the Git command in the checkout of the repository you scanned. Use an absolute output path if RepoAtlas is in a separate checkout.
+
+```sh
+git diff --name-only --no-renames -z BASE_SHA HEAD_SHA > changed-files.list
+npm run compare -- base.json head.json --changed-from changed-files.list
+```
+
+Git separates paths with NUL bytes so filenames containing spaces or newlines stay intact. Rename detection is disabled to capture both sides as an addition and a removal.

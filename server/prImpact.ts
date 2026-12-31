@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { reportImpact } from "../src/graphDiff";
+import { impactMarkdown } from "../src/impactMarkdown";
 import { load } from "./github";
 
 const run = promisify(execFile);
@@ -26,7 +27,11 @@ async function ghJson(args: string[]) {
 const revision = /^[a-f0-9]{40}$/;
 
 try {
-  const { repository, number } = pullRequest(process.argv[2] ?? "");
+  const [url, ...args] = process.argv.slice(2);
+  if (args.length && (args.length !== 1 || args[0] !== "--markdown")) {
+    throw new Error("Usage: npm run pr-impact -- PR_URL [--markdown]");
+  }
+  const { repository, number } = pullRequest(url ?? "");
   const pr = await ghJson([
     "pr",
     "view",
@@ -82,15 +87,11 @@ try {
     load(repository, undefined, baseSha),
     load(repository, undefined, pr.headRefOid),
   ]);
+  const report = reportImpact(base.graph, head.graph, changed);
   console.log(
-    JSON.stringify(
-      {
-        pullRequest: pr.url,
-        ...reportImpact(base.graph, head.graph, changed),
-      },
-      null,
-      2,
-    ),
+    args.length
+      ? impactMarkdown(pr.url, report)
+      : JSON.stringify({ pullRequest: pr.url, ...report }, null, 2),
   );
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));

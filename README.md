@@ -170,3 +170,5 @@ npm run pr-impact -- https://github.com/Mouradd74/repoatlas/pull/8
 The command supports public, same-repository PRs below 300 changed files. It compares the PR head with the merge base and includes both paths for a rename. The report uses the same static coverage limits as a regular scan and prints JSON locally. No model call or GitHub comment is made.
 
 The impact report includes suggested tests from recognizable test filenames. It includes changed tests and indexed tests linked to a change by an import chain. Base-revision evidence can suggest a surviving test after code is removed. Dynamic test dependencies and files outside scan coverage may be missed.
+
+Pass `--markdown` after the PR URL to print a review summary with impact counts, scan coverage and suggested tests. Redirect it to a file to inspect it before sharing.

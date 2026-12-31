@@ -129,3 +129,17 @@ One oversized SQL file, nine excluded paths and seventeen metadata-only entries 
 Run `python -m pytest -q tests/test_backend.py` after building the UI. Set `ATLAS_TEST_REDIS=1` for the live Redis counter check.
 
 `npm run check` checks types and formatting. `npm test` runs parser, traversal and mocked integration tests without credentials. With the server running and Chrome installed, run `npm run e2e` to exercise the built UI. [CI](.github/workflows/ci.yml) uses Chromium.
+
+## Compare two snapshots
+
+Use the scanner with two commit SHAs from the same public repository, then compare the resulting local JSON files.
+
+```sh
+node --import tsx server/scan.ts owner/repo BASE_SHA > base.json
+node --import tsx server/scan.ts owner/repo HEAD_SHA > head.json
+npm run compare -- base.json head.json
+```
+
+The comparison reports added and removed indexed files and imports. Moving an import to a different line leaves the dependency unchanged. The output includes both revisions and their omitted-file counts. A missed file can affect the reported differences, so inspect scan coverage before using them in a PR review. Renames appear as removals and additions. The scanner files contain source excerpts, so keep them local. No OpenRouter key is required.
+
+This is the first part of PR impact analysis. PR lookup and affected-file reports are later work.

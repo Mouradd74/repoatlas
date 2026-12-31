@@ -12,7 +12,8 @@
     "e2e": "playwright test tests/explorer.spec.ts",
     "benchmark": "node --import tsx tests/thesis.benchmark.ts",
     "start:memory": "node --env-file-if-exists=.env --import tsx server/index.ts",
-    "worker": "python3 -m celery -A backend.queue:celery worker --pool=threads --concurrency=2 --loglevel=INFO"
+    "worker": "python3 -m celery -A backend.queue:celery worker --pool=threads --concurrency=2 --loglevel=INFO",
+    "compare": "node --import tsx server/compare.ts"
   },
   "keywords": [],
   "author": "",

@@ -56,3 +56,26 @@ export function findAffected(graph: Graph, changedFiles: readonly string[]) {
     .slice(changed.length)
     .map(([file, path]) => ({ file, hops: path.length - 1, path }));
 }
+
+export function reportImpact(base: Graph, head: Graph, changed: string[]) {
+  const diff = compareGraphs(base, head);
+  const changedFiles = [
+    ...new Set([
+      ...changed,
+      ...diff.files.added,
+      ...diff.files.removed,
+      ...diff.dependencies.added.map(({ from }) => from),
+      ...diff.dependencies.removed.map(({ from }) => from),
+    ]),
+  ];
+  const indexed = new Set([...base.files, ...head.files]);
+  return {
+    ...diff,
+    impact: {
+      changedFiles,
+      unindexed: changedFiles.filter((file) => !indexed.has(file)),
+      base: findAffected(base, changedFiles),
+      head: findAffected(head, changedFiles),
+    },
+  };
+}

@@ -57,6 +57,15 @@ export function findAffected(graph: Graph, changedFiles: readonly string[]) {
     .map(([file, path]) => ({ file, hops: path.length - 1, path }));
 }
 
+function isTest(file: string): boolean {
+  const parts = file.split("/");
+  const name = parts.at(-1)!;
+  return (
+    /(?:[._-](?:test|spec)|^test_.+|_test)\.(?:[cm]?[jt]sx?|py)$/i.test(name) ||
+    parts.includes("__tests__")
+  );
+}
+
 export function reportImpact(base: Graph, head: Graph, changed: string[]) {
   const diff = compareGraphs(base, head);
   const changedFiles = [
@@ -69,13 +78,31 @@ export function reportImpact(base: Graph, head: Graph, changed: string[]) {
     ]),
   ];
   const indexed = new Set([...base.files, ...head.files]);
+  const before = findAffected(base, changedFiles);
+  const after = findAffected(head, changedFiles);
+  const availableAfter = new Set(head.files);
+  const testCandidates = new Map<string, string[]>();
+  for (const file of changedFiles) {
+    if (availableAfter.has(file) && isTest(file))
+      testCandidates.set(file, [file]);
+  }
+  for (const { file, path } of [...after, ...before]) {
+    if (availableAfter.has(file) && isTest(file) && !testCandidates.has(file)) {
+      testCandidates.set(file, path);
+    }
+  }
   return {
     ...diff,
     impact: {
       changedFiles,
       unindexed: changedFiles.filter((file) => !indexed.has(file)),
-      base: findAffected(base, changedFiles),
-      head: findAffected(head, changedFiles),
+      base: before,
+      head: after,
+      suggestedTests: [...testCandidates].map(([file, path]) => ({
+        file,
+        path,
+        evidence: path.length === 1 ? "changed-test" : "import-chain",
+      })),
     },
   };
 }

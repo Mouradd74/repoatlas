@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Graph } from "../src/graph";
-import { compareGraphs, findAffected } from "../src/graphDiff";
+import { compareGraphs, findAffected, reportImpact } from "../src/graphDiff";
 
 const base: Graph = {
   name: "example/project",
@@ -52,5 +52,39 @@ test("reports shortest paths through import cycles and excludes edited files", (
   assert.deepEqual(findAffected(graph, ["common.ts", "old.ts", "unknown.ts"]), [
     { file: "app.ts", hops: 1, path: ["app.ts", "common.ts"] },
     { file: "page.ts", hops: 1, path: ["page.ts", "old.ts"] },
+  ]);
+});
+
+test("suggests surviving tests that import changed code and directly changed tests", () => {
+  const before = {
+    ...base,
+    files: [...base.files, "tests/check.test.ts", "tests/test_removed.py"],
+    edges: [
+      { from: "tests/check.test.ts", to: "common.ts", line: 1 },
+      { from: "common.ts", to: "old.ts", line: 2 },
+      { from: "tests/test_removed.py", to: "old.ts", line: 2 },
+    ],
+  };
+  const after = {
+    ...base,
+    files: [
+      "app.ts",
+      "common.ts",
+      "tests/check.test.ts",
+      "tests/test_added.py",
+    ],
+    edges: [{ from: "tests/check.test.ts", to: "common.ts", line: 1 }],
+  };
+  assert.deepEqual(reportImpact(before, after, []).impact.suggestedTests, [
+    {
+      file: "tests/test_added.py",
+      path: ["tests/test_added.py"],
+      evidence: "changed-test",
+    },
+    {
+      file: "tests/check.test.ts",
+      path: ["tests/check.test.ts", "common.ts"],
+      evidence: "import-chain",
+    },
   ]);
 });
